@@ -225,13 +225,23 @@
     <img src="logo.png" alt="" onerror="this.onerror=null;this.src='icon-192.png'">
     <div class="logo">L&Acirc;NEA</div>
     <div class="sub">Business Books</div>
-    <input id="auth_email" type="email" placeholder="Email" autocomplete="username">
-    <input id="auth_pass" type="password" placeholder="Password" autocomplete="current-password"
-      onkeydown="if(event.key==='Enter'){event.preventDefault();gateSignIn()}">
-    <button class="btn gold" onclick="gateSignIn()">Sign in</button>
-    <button class="btn ghost" onclick="gateSignUp()">Create an account</button>
+    <div id="auth_login" style="display:flex;flex-direction:column;gap:10px">
+      <input id="auth_email" type="email" placeholder="Email" autocomplete="username">
+      <input id="auth_pass" type="password" placeholder="Password" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();gateSignIn()}">
+      <button class="btn gold" onclick="gateSignIn()">Sign in</button>
+      <button class="btn ghost" onclick="gateSignUp()">Create an account</button>
+      <button class="auth-link" id="auth_forgot" onclick="gateForgot()" style="margin-top:0">Forgot password?</button>
+    </div>
+    <div id="auth_recover" style="display:none;flex-direction:column;gap:10px">
+      <div style="font-size:14px;font-weight:600">Choose a new password</div>
+      <input id="auth_new1" type="password" placeholder="New password (6+ characters)" autocomplete="new-password">
+      <input id="auth_new2" type="password" placeholder="Repeat new password" autocomplete="new-password"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();gateSetPassword()}">
+      <button class="btn gold" onclick="gateSetPassword()">Save new password</button>
+    </div>
     <div id="auth_note" style="min-height:18px;font-size:13px"></div>
-    <button class="auth-link" onclick="gateSkip()">Continue without an account — data stays in this browser only</button>
+    <button class="auth-link" id="auth_skip" onclick="gateSkip()">Continue without an account — data stays in this browser only</button>
   </div>
 </div>
 
@@ -5390,6 +5400,47 @@ window.gateSignUp = async () => {
     note.innerHTML = '<span class="ok-note">Account created ✓ — check your email for the confirmation link, then sign in here.</span>';
   }
 };
+/* password reset: email link -> back here with a recovery session -> choose a new password */
+let recoveryMode = false;
+function showRecovery() {
+  recoveryMode = true;
+  document.getElementById("auth_login").style.display = "none";
+  document.getElementById("auth_skip").style.display = "none";
+  document.getElementById("auth_recover").style.display = "flex";
+  document.getElementById("auth_note").textContent = "";
+  showGate();
+  setTimeout(() => document.getElementById("auth_new1").focus(), 50);
+}
+window.gateForgot = async () => {
+  const note = document.getElementById("auth_note");
+  if (!client) { note.innerHTML = '<span class="err-note">Cannot reach the cloud — check your connection and reload.</span>'; return; }
+  const email = gv("auth_email").trim();
+  if (!email) { note.innerHTML = '<span class="err-note">Type your email above, then click “Forgot password?” again.</span>'; return; }
+  note.textContent = "Sending the reset link…";
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) { note.innerHTML = `<span class="err-note">${esc(error.message)}</span>`; return; }
+  note.innerHTML = '<span class="ok-note">If an account exists for this email, a reset link is on its way. Open it on this device to choose a new password (check spam too).</span>';
+};
+window.gateSetPassword = async () => {
+  const note = document.getElementById("auth_note");
+  const p1 = document.getElementById("auth_new1").value, p2 = document.getElementById("auth_new2").value;
+  if (p1.length < 6) { note.innerHTML = '<span class="err-note">Use at least 6 characters.</span>'; return; }
+  if (p1 !== p2) { note.innerHTML = '<span class="err-note">The two passwords do not match.</span>'; return; }
+  note.textContent = "Saving…";
+  const { error } = await client.auth.updateUser({ password: p1 });
+  if (error) { note.innerHTML = `<span class="err-note">${esc(error.message)}</span>`; return; }
+  recoveryMode = false;
+  document.getElementById("auth_new1").value = ""; document.getElementById("auth_new2").value = "";
+  document.getElementById("auth_recover").style.display = "none";
+  document.getElementById("auth_login").style.display = "flex";
+  document.getElementById("auth_skip").style.display = "";
+  note.textContent = "";
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  const { data: { session } } = await client.auth.getSession();
+  hideGate(); hideBanner();
+  if (session) await enterRemote(session);
+  toast("New password saved ✓ — you are signed in");
+};
 window.gateSkip = () => {
   localStorage.setItem("lanea-skip-login", "1");
   hideGate();
@@ -5404,8 +5455,14 @@ async function initSupabase() {
   document.getElementById("sb_key").value = cfg.key;
   try {
     await loadSupabaseLib();
+    // read the reset-link marker BEFORE the client consumes the URL
+    const fromResetLink = /type=recovery/.test(location.hash + location.search);
+    const linkErr = new URLSearchParams(location.hash.slice(1)).get("error_description");
+    if (linkErr) setTimeout(() => { document.getElementById("auth_note").innerHTML = `<span class="err-note">${esc(linkErr)} — click “Forgot password?” to get a new link.</span>`; }, 0);
     client = window.supabase.createClient(cfg.url, cfg.key);
+    client.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") showRecovery(); });
     const { data: { session } } = await client.auth.getSession();
+    if (session && (fromResetLink || recoveryMode)) { showRecovery(); return; }
     if (session) { hideGate(); await enterRemote(session); }
     else {
       document.getElementById("sb_auth").style.display = "";
