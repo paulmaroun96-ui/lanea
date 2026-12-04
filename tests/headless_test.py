@@ -859,6 +859,12 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
        totRow78.indexOf("%") >= 0 && /·\s*-?\d/.test(totRow78.replace(/<[^>]*>/g, " ")));
     document.getElementById("be_comm").value = "0";
     renderBreakEven();
+    // v80.1: CSV export of the profitability table
+    const csvR = beProdRows();
+    ck("profitability CSV: header + every priced product + TOTAL row with %",
+       csvR.length > 50 && csvR[0][0] === "Product" && csvR[0].length === 14
+       && String(csvR[csvR.length - 1][0]).indexOf("TOTAL") === 0
+       && String(csvR[csvR.length - 1][12]).indexOf("%") > 0);
     // ===== v80: price simulator — instant what-if, nothing saved until Apply =====
     renderSim();
     const st80 = document.getElementById("simTable").innerHTML;

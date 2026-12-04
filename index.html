@@ -317,6 +317,7 @@
     <p class="hint" style="margin:14px 0 6px"><b>TOTAL cost &amp; FINAL profit — per product.</b>
       TOTAL cost = goods + shipping + overhead per unit (mkting, Shopify… ÷ units/month) + the VAT/commission % above.
       FINAL net profit = sale − TOTAL cost, with the final % of the sale price. Click any header to sort ▲▼ — Product restores your A→Z order.</p>
+    <div class="rowform no-print"><button class="btn ghost" onclick="exportBeProdCSV()">⇩ Export CSV</button></div>
     <div class="scrollbox" style="max-height:520px" id="beProd"></div>
   </section>
   <section class="card">
@@ -1610,7 +1611,7 @@ window.renderBreakEven = () => {
   const tEl = document.getElementById("beProd");
   const ovU = runUnits > 0 ? fix / runUnits : 0;
   const hpT = homePos();
-  const perProd = []; // shared by the table and the profit graph
+  const perProd = []; // shared by the table and the CSV export
   for (const p of [...state.products].sort(prodSort)) {
     const price = (hpT ? priceFor(hpT.id, p.id) : null) ?? ((typeof RETAIL_USD !== "undefined" && p.ref && RETAIL_USD[p.ref]) || 0);
     if (!(price > 0)) continue;
@@ -1622,6 +1623,7 @@ window.renderBreakEven = () => {
     const pr = price * 0.85 - (goods + ship + ovU) - comm * price * 0.85;
     perProd.push({ p, price, goods, extra: ship + ovU, vat, trueC, pd, pr, left: Math.max(c.stock, 0) });
   }
+  __beRows = { perProd, ship, ovU };
   if (tEl) {
     let body = "", tLeft = 0, tPD = 0, tPR = 0, tCost = 0, tRev = 0;
     for (const r of perProd) {
@@ -1650,6 +1652,32 @@ window.renderBreakEven = () => {
       <td class="num ${tPR < 0 ? "neg" : ""}"><b>${showU(tPR)} · ${fmtP(tRev > 0 ? tPR / (tRev * 0.85) : 0)}</b></td></tr>`;
     tEl.innerHTML = th + body + "</table>";
   }
+};
+/* CSV export of the TOTAL cost & FINAL profit table (same data the table shows) */
+let __beRows = null;
+function beProdRows() {
+  const d = __beRows;
+  const R = v => Math.round(Number(v) * 100) / 100;
+  const rows = [["Product", "Sale $/u", "FINAL net profit $/u (direct)", "Final % (direct)", "Via reseller −15% $/u",
+    "TOTAL cost $/u", "Goods $/u", "Shipping $/u", "Mkting + fixed $/u", "VAT/comm $/u",
+    "Left", "Total cost of stock $", "TOTAL final profit (direct) $", "TOTAL final profit (via reseller) $"]];
+  if (!d) return rows;
+  let tLeft = 0, tCost = 0, tPD = 0, tPR = 0, tRev = 0;
+  for (const r of d.perProd) {
+    tLeft += r.left; tCost += r.left * r.trueC; tPD += r.left * r.pd; tPR += r.left * r.pr; tRev += r.left * r.price;
+    rows.push([prodShort(r.p), R(r.price), R(r.pd), (r.price > 0 ? (100 * r.pd / r.price).toFixed(1) : "0") + "%", R(r.pr),
+      R(r.trueC), R(r.goods), R(d.ship), R(d.ovU), R(r.vat),
+      r.left, R(r.left * r.trueC), R(r.left * r.pd), R(r.left * r.pr)]);
+  }
+  rows.push(["TOTAL if everything left sells", "", "", "", "", "", "", "", "", "",
+    tLeft, R(tCost), R(tPD) + (tRev > 0 ? " (" + (100 * tPD / tRev).toFixed(1) + "%)" : ""), R(tPR)]);
+  return rows;
+}
+window.exportBeProdCSV = () => {
+  const rows = beProdRows();
+  if (rows.length < 2) { alert("Nothing to export yet — the table needs sales and prices first."); return; }
+  downloadFile("lanea-profitability.csv", "text/csv", toCSV(rows));
+  toast("⇩ lanea-profitability.csv exported");
 };
 /* ============ price simulator: same math, editable prices, NOTHING saved ============ */
 let SIM = {}; // product_id -> simulated Home sale price ($); empty = simulate nothing
