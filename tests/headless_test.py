@@ -843,25 +843,22 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     document.getElementById("be_ship").value = "1.5";
     renderBreakEven();
     const bp66 = document.getElementById("beProd").innerHTML;
-    ck("TRUE-cost table: goods + shipping + overhead + reseller column",
-       ["TRUE cost $/u", "Overhead $/u", "Real profit (direct)", "via reseller −15%"].every(c => bp66.indexOf(c) >= 0));
-    ck("TRUE-profit totals: stock-level direct + reseller, TOTAL row under header",
-       ["TRUE profit in stock (direct)", "(via reseller)", "TOTAL if everything left sells"].every(c => bp66.indexOf(c) >= 0)
+    ck("TOTAL-cost table: goods + shipping + overhead + reseller column",
+       ["TOTAL cost $/u", "Overhead $/u", "FINAL net profit /u (direct)", "via reseller −15%"].every(c => bp66.indexOf(c) >= 0));
+    ck("TOTAL-profit columns: stock cost + final profit direct/reseller, TOTAL row under header",
+       ["Total cost of stock", "TOTAL final profit (direct)", "(via reseller)", "TOTAL if everything left sells"].every(c => bp66.indexOf(c) >= 0)
        && (bp66.split("<tr")[2] || "").indexOf("TOTAL if everything left sells") >= 0);
-    // v78: VAT/commission in the TRUE cost + the per-product profit graph
+    // v78.1: VAT/commission inside TOTAL cost + grand totals with the final %
     document.getElementById("be_comm").value = "11";
     renderBreakEven();
     const bp78 = document.getElementById("beProd").innerHTML;
-    ck("TRUE-cost table: VAT/comm column, serum VAT = 7.70 (11% of $70)",
+    ck("TOTAL-cost table: VAT/comm column, serum VAT = 7.70 (11% of $70)",
        bp78.indexOf("VAT/comm $/u") >= 0 && bp78.indexOf("7.70") >= 0);
-    const bc78 = document.getElementById("beChart").innerHTML;
-    ck("profit graph: legend (COGS/VAT/NET PROFIT), bars with net labels",
-       ["COGS", "VAT/commission", "NET PROFIT", "net of"].every(c => bc78.indexOf(c) >= 0)
-       && bc78.indexOf("Sérum") >= 0);
+    const totRow78 = bp78.split("<tr")[2] || "";
+    ck("TOTAL row: grand total cost + TOTAL final profit with overall final %",
+       totRow78.indexOf("%") >= 0 && /·\s*-?\d/.test(totRow78.replace(/<[^>]*>/g, " ")));
     document.getElementById("be_comm").value = "0";
     renderBreakEven();
-    ck("profit graph: no VAT segment when commission is 0",
-       document.getElementById("beChart").innerHTML.indexOf("VAT/commission 0.0%") >= 0);
     applyHideables();
     hideMnt("oldexp55");
     ck("data-hideable: 55-expenses import bar removable + persisted",
