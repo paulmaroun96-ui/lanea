@@ -862,14 +862,22 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     // v80.1: CSV export of the profitability table
     const csvR = beProdRows();
     ck("profitability CSV: header + every priced product + TOTAL row with %",
-       csvR.length > 50 && csvR[0][0] === "Product" && csvR[0].length === 14
+       csvR.length > 50 && csvR[0][0] === "Product" && csvR[0].length === 16
        && String(csvR[csvR.length - 1][0]).indexOf("TOTAL") === 0
-       && String(csvR[csvR.length - 1][12]).indexOf("%") > 0);
+       && String(csvR[csvR.length - 1][14]).indexOf("%") > 0);
+    // v81: Total sale + % margin columns
+    ck("CSV: Total sale $ and % margin columns, TOTAL row sale = sum of rows",
+       csvR[0][11] === "Total sale $" && csvR[0][14] === "% margin"
+       && Math.abs(Number(csvR[csvR.length - 1][11]) - csvR.slice(1, -1).reduce((a, r) => a + Number(r[11]), 0)) < 0.5);
+    const bp81 = document.getElementById("beProd").innerHTML;
+    ck("profitability table: Total sale column + % margin in TOTAL profit column",
+       bp81.indexOf("Total sale $") >= 0 && bp81.indexOf("TOTAL final profit (direct) · % margin") >= 0
+       && (bp81.split("<tr")[2] || "").split("<td").length === 15);
     // ===== v80: price simulator — instant what-if, nothing saved until Apply =====
     renderSim();
     const st80 = document.getElementById("simTable").innerHTML;
     ck("simulator: same columns, editable sale prices, TOTAL row",
-       ["Sale $/u (type to test)", "FINAL net profit", "TOTAL cost $/u", "simSet(", "TOTAL if everything left sells"].every(c => st80.indexOf(c) >= 0));
+       ["Sale $/u (type to test)", "FINAL net profit", "TOTAL cost $/u", "simSet(", "TOTAL if everything left sells", "Total sale $"].every(c => st80.indexOf(c) >= 0));
     const simBase = priceFor(homePos().id, serum.id);
     simSet(serum.id, String(simBase + 10));
     ck("simulated price recalcs instantly, REAL list untouched",
@@ -1037,6 +1045,16 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     const ex51 = state.expenses.find(e => e.description === "Qudra ($800)");
     expEditStart(ex51.id);
     ck("inline editor opens on the Expenses page", document.getElementById("expensesTable").innerHTML.indexOf("expEditSave") >= 0);
+    // v81: supplier invoices visible in Expenses — read-only, NOT in the expense totals
+    const exInv = document.getElementById("expensesTable").innerHTML;
+    ck("Expenses page: goods invoices listed read-only (chip + ref + units, no Del button on them)",
+       exInv.indexOf("Goods invoice") >= 0 && exInv.indexOf("FA050897") >= 0
+       && exInv.indexOf("in COGS — not in totals") >= 0);
+    const tInv81 = state.purchases.reduce((a, u) => a + Number(u.qty) * Number(u.unit_cost), 0);
+    const tExp81 = state.expenses.reduce((a, e) => a + Number(e.amount), 0);
+    ck("Expenses page: TOTAL expenses excludes invoices; TOTAL money out = expenses + goods",
+       exInv.indexOf("TOTAL money out") >= 0 && exInv.indexOf(showE(tExp81 + tInv81)) >= 0
+       && exInv.indexOf(showE(tExp81)) >= 0);
     document.getElementById("ee_desc").value = "Qudra renamed test";
     document.getElementById("ee_amt").value = "700";
     document.getElementById("ee_date").value = ex51.date;

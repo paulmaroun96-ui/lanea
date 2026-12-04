@@ -1637,16 +1637,18 @@ window.renderBreakEven = () => {
         <td class="num calc">${showU(r.goods)}</td><td class="num calc">${showU(ship)}</td>
         <td class="num calc">${showU(ovU)}</td><td class="num calc">${showU(r.vat)}</td>
         <td class="num calc">${fmtN(r.left)}</td>
+        <td class="num calc">${showU(r.left * r.price)}</td>
         <td class="num calc">${showU(r.left * r.trueC)}</td>
-        <td class="num calc ${r.left * r.pd < 0 ? "neg" : ""}"><b>${showU(r.left * r.pd)}</b></td>
+        <td class="num calc ${r.left * r.pd < 0 ? "neg" : ""}"><b>${showU(r.left * r.pd)}</b> · ${fmtP(r.price > 0 ? r.pd / r.price : 0)}</td>
         <td class="num calc ${r.left * r.pr < 0 ? "neg" : ""}">${showU(r.left * r.pr)}</td></tr>`;
     }
     let th = `<table><tr><th>Product</th><th class="num">Sale $/u</th><th class="num">FINAL net profit /u (direct)</th><th class="num">via reseller −15% /u</th>
       <th class="num">TOTAL cost $/u</th><th class="num">Goods $/u</th><th class="num">Shipping $/u</th>
       <th class="num">Mkting + fixed $/u</th><th class="num">VAT/comm $/u</th>
-      <th class="num">Left</th><th class="num">Total cost of stock</th><th class="num">TOTAL final profit (direct)</th><th class="num">(via reseller)</th></tr>`;
+      <th class="num">Left</th><th class="num">Total sale $</th><th class="num">Total cost of stock</th><th class="num">TOTAL final profit (direct) · % margin</th><th class="num">(via reseller)</th></tr>`;
     th += `<tr class="total"><td>TOTAL if everything left sells</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
       <td class="num">${fmtN(tLeft)}</td>
+      <td class="num"><b>${showU(tRev)}</b></td>
       <td class="num"><b>${showU(tCost)}</b></td>
       <td class="num ${tPD < 0 ? "neg" : ""}"><b>${showU(tPD)} · ${fmtP(tRev > 0 ? tPD / tRev : 0)}</b></td>
       <td class="num ${tPR < 0 ? "neg" : ""}"><b>${showU(tPR)} · ${fmtP(tRev > 0 ? tPR / (tRev * 0.85) : 0)}</b></td></tr>`;
@@ -1660,17 +1662,18 @@ function beProdRows() {
   const R = v => Math.round(Number(v) * 100) / 100;
   const rows = [["Product", "Sale $/u", "FINAL net profit $/u (direct)", "Final % (direct)", "Via reseller −15% $/u",
     "TOTAL cost $/u", "Goods $/u", "Shipping $/u", "Mkting + fixed $/u", "VAT/comm $/u",
-    "Left", "Total cost of stock $", "TOTAL final profit (direct) $", "TOTAL final profit (via reseller) $"]];
+    "Left", "Total sale $", "Total cost of stock $", "TOTAL final profit (direct) $", "% margin", "TOTAL final profit (via reseller) $"]];
   if (!d) return rows;
   let tLeft = 0, tCost = 0, tPD = 0, tPR = 0, tRev = 0;
   for (const r of d.perProd) {
     tLeft += r.left; tCost += r.left * r.trueC; tPD += r.left * r.pd; tPR += r.left * r.pr; tRev += r.left * r.price;
     rows.push([prodShort(r.p), R(r.price), R(r.pd), (r.price > 0 ? (100 * r.pd / r.price).toFixed(1) : "0") + "%", R(r.pr),
       R(r.trueC), R(r.goods), R(d.ship), R(d.ovU), R(r.vat),
-      r.left, R(r.left * r.trueC), R(r.left * r.pd), R(r.left * r.pr)]);
+      r.left, R(r.left * r.price), R(r.left * r.trueC), R(r.left * r.pd),
+      (r.price > 0 ? (100 * r.pd / r.price).toFixed(1) : "0") + "%", R(r.left * r.pr)]);
   }
   rows.push(["TOTAL if everything left sells", "", "", "", "", "", "", "", "", "",
-    tLeft, R(tCost), R(tPD) + (tRev > 0 ? " (" + (100 * tPD / tRev).toFixed(1) + "%)" : ""), R(tPR)]);
+    tLeft, R(tRev), R(tCost), R(tPD), (tRev > 0 ? (100 * tPD / tRev).toFixed(1) : "0") + "%", R(tPR)]);
   return rows;
 }
 window.exportBeProdCSV = () => {
@@ -1744,13 +1747,15 @@ window.renderSim = () => {
       <td class="num calc">${showU(goods)}</td><td class="num calc">${showU(ship)}</td>
       <td class="num calc">${showU(ovU)}</td><td class="num calc">${showU(vat)}</td>
       <td class="num calc">${fmtN(left)}</td>
-      <td class="num calc ${left * pd < 0 ? "neg" : ""}"><b>${showU(left * pd)}</b></td></tr>`;
+      <td class="num calc">${showU(left * price)}</td>
+      <td class="num calc ${left * pd < 0 ? "neg" : ""}"><b>${showU(left * pd)}</b> · ${fmtP(price > 0 ? pd / price : 0)}</td></tr>`;
   }
   let th = `<table><tr><th>Product</th><th class="num">Sale $/u (type to test)</th><th class="num">FINAL net profit /u (direct)</th>
     <th class="num">via reseller −15% /u</th><th class="num">TOTAL cost $/u</th><th class="num">Goods $/u</th><th class="num">Shipping $/u</th>
-    <th class="num">Mkting + fixed $/u</th><th class="num">VAT/comm $/u</th><th class="num">Left</th><th class="num">TOTAL final profit (direct)</th></tr>`;
+    <th class="num">Mkting + fixed $/u</th><th class="num">VAT/comm $/u</th><th class="num">Left</th><th class="num">Total sale $</th><th class="num">TOTAL final profit (direct) · % margin</th></tr>`;
   th += `<tr class="total"><td>TOTAL if everything left sells</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
     <td class="num">${fmtN(tLeft)}</td>
+    <td class="num"><b>${showU(tRevSim)}</b></td>
     <td class="num ${tPDsim < 0 ? "neg" : ""}"><b>${showU(tPDsim)} · ${fmtP(tRevSim > 0 ? tPDsim / tRevSim : 0)}</b></td></tr>`;
   tEl.innerHTML = `<div class="scrollbox" id="simScroll" style="max-height:480px">` + th + body + "</table></div>";
   const sEl = document.getElementById("simSummary");
@@ -2316,11 +2321,34 @@ function renderExpenses() {
   const el = document.getElementById("expensesTable");
   const rows = state.expenses.filter(e => !catFilter || e.category === catFilter)
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  if (!rows.length) el.innerHTML = '<p class="empty">No expenses logged yet.</p>';
+  // supplier invoices shown HERE for one-place visibility — read-only and kept
+  // OUT of the expense totals: their cost already flows through COGS on each sale
+  const byInv = {};
+  if (!catFilter) for (const u of state.purchases) {
+    const k = (u.invoice_ref || "(no ref)") + "|" + String(u.date || "").slice(0, 10);
+    if (!byInv[k]) byInv[k] = { date: String(u.date || "").slice(0, 10), ref: u.invoice_ref || "(no ref)", units: 0, eur: 0 };
+    byInv[k].units += Number(u.qty); byInv[k].eur += Number(u.qty) * Number(u.unit_cost);
+  }
+  const invRows = Object.values(byInv);
+  let tInv = 0, tInvU = 0;
+  for (const r of invRows) { tInv += r.eur; tInvU += r.units; }
+  const mixed = [...rows.map(e => ({ k: "e", d: e.date || "", e })), ...invRows.map(r => ({ k: "i", d: r.date, r }))]
+    .sort((a, b) => b.d.localeCompare(a.d));
+  if (!mixed.length) el.innerHTML = '<p class="empty">No expenses logged yet.</p>';
   else {
     let h = `<table><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th><th class="no-print"></th></tr>`;
     let t = 0;
-    for (const e of rows) {
+    for (const m of mixed) {
+      if (m.k === "i") {
+        const r = m.r;
+        h += `<tr style="background:#f6f1fb"><td>${fmtD(r.date)}</td>
+          <td><b>Invoice ${esc(r.ref)}</b> — goods purchase · ${fmtN(r.units)} units</td>
+          <td><span class="chip" style="background:#e8def8">Goods invoice</span></td>
+          <td class="num">${showE(r.eur)}</td>
+          <td class="no-print" style="font-size:10px;color:var(--muted)">in COGS — not in totals</td></tr>`;
+        continue;
+      }
+      const e = m.e;
       t += Number(e.amount);
       if (e.id === EXP_EDIT) {
         h += `<tr style="background:#fff8e6"><td><input id="ee_date" type="date" value="${esc(e.date || "")}" style="width:135px"></td>
@@ -2337,7 +2365,10 @@ function renderExpenses() {
         <td class="no-print"><button class="btn small ghost" onclick="expEditStart('${e.id}')">Edit</button>
           <button class="btn small danger" onclick="delRow('expenses','${e.id}')">Del</button></td></tr>`;
     }
-    h += `<tr class="total"><td colspan="3">TOTAL</td><td class="num">${showE(t)}</td><td class="no-print"></td></tr></table>`;
+    h += `<tr class="total"><td colspan="3">TOTAL expenses${catFilter ? ` — ${esc(catFilter)}` : ""}</td><td class="num">${showE(t)}</td><td class="no-print"></td></tr>`;
+    if (invRows.length) h += `<tr><td colspan="3" style="color:var(--muted)">Goods invoices (${fmtN(tInvU)} units — counted in COGS, not above)</td><td class="num calc">${showE(tInv)}</td><td class="no-print"></td></tr>
+      <tr class="total"><td colspan="3"><b>TOTAL money out (expenses + goods)</b></td><td class="num"><b>${showE(t + tInv)}</b></td><td class="no-print"></td></tr>`;
+    h += `</table>`;
     el.innerHTML = h;
   }
   const byCat = {};
