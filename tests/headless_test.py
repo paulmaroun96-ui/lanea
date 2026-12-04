@@ -844,7 +844,7 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     renderBreakEven();
     const bp66 = document.getElementById("beProd").innerHTML;
     ck("TOTAL-cost table: goods + shipping + overhead + reseller column",
-       ["TOTAL cost $/u", "Overhead $/u", "FINAL net profit /u (direct)", "via reseller −15%"].every(c => bp66.indexOf(c) >= 0));
+       ["TOTAL cost $/u", "Mkting + fixed $/u", "FINAL net profit /u (direct)", "via reseller −15%"].every(c => bp66.indexOf(c) >= 0));
     ck("TOTAL-profit columns: stock cost + final profit direct/reseller, TOTAL row under header",
        ["Total cost of stock", "TOTAL final profit (direct)", "(via reseller)", "TOTAL if everything left sells"].every(c => bp66.indexOf(c) >= 0)
        && (bp66.split("<tr")[2] || "").indexOf("TOTAL if everything left sells") >= 0);

@@ -1616,18 +1616,18 @@ window.renderBreakEven = () => {
       body += `<tr><td>${prodLabel(r.p)}</td>
         <td class="num calc ${r.pd < 0 ? "neg" : "hi-sold"}"><b>${showU(r.pd)}</b> · ${fmtP(r.pd / r.price)}</td>
         <td class="num calc ${r.pr < 0 ? "neg" : ""}">${showU(r.pr)} · ${fmtP(r.pr / r.price)}</td>
+        <td class="num calc">${showU(r.price)}</td>
         <td class="num calc"><b>${showU(r.trueC)}</b></td>
         <td class="num calc">${showU(r.goods)}</td><td class="num calc">${showU(ship)}</td>
         <td class="num calc">${showU(ovU)}</td><td class="num calc">${showU(r.vat)}</td>
-        <td class="num calc">${showU(r.price)}</td>
         <td class="num calc">${fmtN(r.left)}</td>
         <td class="num calc">${showU(r.left * r.trueC)}</td>
         <td class="num calc ${r.left * r.pd < 0 ? "neg" : ""}"><b>${showU(r.left * r.pd)}</b></td>
         <td class="num calc ${r.left * r.pr < 0 ? "neg" : ""}">${showU(r.left * r.pr)}</td></tr>`;
     }
     let th = `<table><tr><th>Product</th><th class="num">FINAL net profit /u (direct)</th><th class="num">via reseller −15% /u</th>
-      <th class="num">TOTAL cost $/u</th><th class="num">Goods $/u</th><th class="num">Shipping $/u</th>
-      <th class="num">Overhead $/u</th><th class="num">VAT/comm $/u</th><th class="num">Sale $/u</th>
+      <th class="num">Sale $/u</th><th class="num">TOTAL cost $/u</th><th class="num">Goods $/u</th><th class="num">Shipping $/u</th>
+      <th class="num">Mkting + fixed $/u</th><th class="num">VAT/comm $/u</th>
       <th class="num">Left</th><th class="num">Total cost of stock</th><th class="num">TOTAL final profit (direct)</th><th class="num">(via reseller)</th></tr>`;
     th += `<tr class="total"><td>TOTAL if everything left sells</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
       <td class="num">${fmtN(tLeft)}</td>
