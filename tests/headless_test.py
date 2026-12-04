@@ -859,6 +859,28 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
        totRow78.indexOf("%") >= 0 && /·\s*-?\d/.test(totRow78.replace(/<[^>]*>/g, " ")));
     document.getElementById("be_comm").value = "0";
     renderBreakEven();
+    // ===== v80: price simulator — instant what-if, nothing saved until Apply =====
+    renderSim();
+    const st80 = document.getElementById("simTable").innerHTML;
+    ck("simulator: same columns, editable sale prices, TOTAL row",
+       ["Sale $/u (type to test)", "FINAL net profit", "TOTAL cost $/u", "simSet(", "TOTAL if everything left sells"].every(c => st80.indexOf(c) >= 0));
+    const simBase = priceFor(homePos().id, serum.id);
+    simSet(serum.id, String(simBase + 10));
+    ck("simulated price recalcs instantly, REAL list untouched",
+       SIM[serum.id] === simBase + 10 && priceFor(homePos().id, serum.id) === simBase
+       && document.getElementById("simSummary").innerHTML.indexOf("difference") >= 0
+       && document.getElementById("simTable").innerHTML.indexOf("now") >= 0);
+    simReset();
+    ck("reset clears the simulation", Object.keys(SIM).length === 0);
+    simSet(serum.id, String(simBase + 10));
+    await simApply();
+    ck("apply: Home price + all resellers at −15%, simulation cleared",
+       priceFor(homePos().id, serum.id) === simBase + 10
+       && priceFor(teta65.id, serum.id) === Math.round((simBase + 10) * 0.85 * 100) / 100
+       && Object.keys(SIM).length === 0);
+    UNDO_LAST = 0;
+    await appUndo();
+    ck("apply is undoable: prices back to before", priceFor(homePos().id, serum.id) === simBase);
     applyHideables();
     hideMnt("oldexp55");
     ck("data-hideable: 55-expenses import bar removable + persisted",

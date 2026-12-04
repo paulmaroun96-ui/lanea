@@ -319,6 +319,20 @@
       FINAL net profit = sale − TOTAL cost, with the final % of the sale price. Click any header to sort ▲▼ — Product restores your A→Z order.</p>
     <div class="scrollbox" style="max-height:520px" id="beProd"></div>
   </section>
+  <section class="card">
+    <h2>🧪 Price simulator — test before you change anything</h2>
+    <p class="hint">Type a new sale price on any line, or play with the costs below — every profit and % recalculates instantly.
+      <b>Nothing is saved</b>: your real price lists only change if you press the Apply button.</p>
+    <div class="rowform no-print">
+      <label>Shipping / unit ($)<input id="sim_ship" type="number" step="0.01" min="0" style="width:100px" oninput="renderSim()"></label>
+      <label>Mkting + fixed / month ($)<input id="sim_fix" type="number" step="0.01" min="0" style="width:120px" oninput="renderSim()"></label>
+      <label>VAT / commission (%)<input id="sim_comm" type="number" step="0.5" min="0" max="95" style="width:90px" oninput="renderSim()"></label>
+      <button class="btn ghost" onclick="simReset()">↺ Reset simulation</button>
+      <button class="btn gold" id="simApplyBtn" onclick="simApply()">Apply changed prices → real price lists</button>
+    </div>
+    <div id="simSummary"></div>
+    <div id="simTable"></div>
+  </section>
   <section class="card"><h2>Monthly performance</h2><div id="dashMonthly"></div></section>
   <div class="grid2">
     <section class="card"><h2>Sales by point of sale</h2><div id="dashPos"></div></section>
@@ -1614,9 +1628,9 @@ window.renderBreakEven = () => {
       tLeft += r.left; tPD += r.left * r.pd; tPR += r.left * r.pr;
       tCost += r.left * r.trueC; tRev += r.left * r.price;
       body += `<tr><td>${prodLabel(r.p)}</td>
+        <td class="num calc">${showU(r.price)}</td>
         <td class="num calc ${r.pd < 0 ? "neg" : "hi-sold"}"><b>${showU(r.pd)}</b> · ${fmtP(r.pd / r.price)}</td>
         <td class="num calc ${r.pr < 0 ? "neg" : ""}">${showU(r.pr)} · ${fmtP(r.pr / r.price)}</td>
-        <td class="num calc">${showU(r.price)}</td>
         <td class="num calc"><b>${showU(r.trueC)}</b></td>
         <td class="num calc">${showU(r.goods)}</td><td class="num calc">${showU(ship)}</td>
         <td class="num calc">${showU(ovU)}</td><td class="num calc">${showU(r.vat)}</td>
@@ -1625,8 +1639,8 @@ window.renderBreakEven = () => {
         <td class="num calc ${r.left * r.pd < 0 ? "neg" : ""}"><b>${showU(r.left * r.pd)}</b></td>
         <td class="num calc ${r.left * r.pr < 0 ? "neg" : ""}">${showU(r.left * r.pr)}</td></tr>`;
     }
-    let th = `<table><tr><th>Product</th><th class="num">FINAL net profit /u (direct)</th><th class="num">via reseller −15% /u</th>
-      <th class="num">Sale $/u</th><th class="num">TOTAL cost $/u</th><th class="num">Goods $/u</th><th class="num">Shipping $/u</th>
+    let th = `<table><tr><th>Product</th><th class="num">Sale $/u</th><th class="num">FINAL net profit /u (direct)</th><th class="num">via reseller −15% /u</th>
+      <th class="num">TOTAL cost $/u</th><th class="num">Goods $/u</th><th class="num">Shipping $/u</th>
       <th class="num">Mkting + fixed $/u</th><th class="num">VAT/comm $/u</th>
       <th class="num">Left</th><th class="num">Total cost of stock</th><th class="num">TOTAL final profit (direct)</th><th class="num">(via reseller)</th></tr>`;
     th += `<tr class="total"><td>TOTAL if everything left sells</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
@@ -1636,6 +1650,109 @@ window.renderBreakEven = () => {
       <td class="num ${tPR < 0 ? "neg" : ""}"><b>${showU(tPR)} · ${fmtP(tRev > 0 ? tPR / (tRev * 0.85) : 0)}</b></td></tr>`;
     tEl.innerHTML = th + body + "</table>";
   }
+};
+/* ============ price simulator: same math, editable prices, NOTHING saved ============ */
+let SIM = {}; // product_id -> simulated Home sale price ($); empty = simulate nothing
+function simBasePrice(pid) {
+  const hp = homePos();
+  const p = prodById(pid);
+  return (hp ? priceFor(hp.id, pid) : null) ?? ((typeof RETAIL_USD !== "undefined" && p && p.ref && RETAIL_USD[p.ref]) || 0);
+}
+window.simSet = (pid, v) => {
+  if (v === "" || /[.,]$/.test(v)) { if (v === "") delete SIM[pid]; return; } // mid-typing: don't re-render
+  const p = Number(String(v).replace(",", "."));
+  if (!(p >= 0)) return;
+  if (Math.abs(p - simBasePrice(pid)) < 0.005) delete SIM[pid]; else SIM[pid] = p;
+  renderSim();
+};
+window.simReset = () => { SIM = {}; renderSim(); };
+window.renderSim = () => {
+  const tEl = document.getElementById("simTable");
+  if (!tEl) return;
+  // costs default to the calculator's values, then live their own life
+  for (const [sid, bid] of [["sim_ship", "be_ship"], ["sim_fix", "be_fix"], ["sim_comm", "be_comm"]]) {
+    const e = document.getElementById(sid);
+    if (e && e.value === "") e.value = gv(bid);
+  }
+  const sb0 = document.getElementById("simScroll");
+  const keepScroll = sb0 ? [sb0.scrollTop, sb0.scrollLeft] : null;
+  const act = (document.activeElement && document.activeElement.id && document.activeElement.id.indexOf("sim_p_") === 0)
+    ? document.activeElement.id : "";
+  const ship = Math.max(0, Number(gv("sim_ship")) || 0);
+  const fix = Number(gv("sim_fix")) || 0;
+  const comm = Math.min(95, Math.max(0, Number(gv("sim_comm")) || 0)) / 100;
+  const cut = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  let srows = state.sales.filter(s => s.date >= cut);
+  if (!srows.length) srows = state.sales;
+  let units = 0; for (const s of srows) units += Number(s.qty);
+  const monthsSpan = Math.max(1, new Set(srows.map(s => String(s.date).slice(0, 7))).size);
+  const runUnits = units / monthsSpan;
+  const ovU = runUnits > 0 ? fix / runUnits : 0;
+  let body = "", tLeft = 0, tPDsim = 0, tRevSim = 0, tPDnow = 0, tRevNow = 0, tCost = 0, nChg = 0;
+  for (const p of [...state.products].sort(prodSort)) {
+    const base = simBasePrice(p.id);
+    const changed = SIM[p.id] !== undefined;
+    const price = changed ? SIM[p.id] : base;
+    if (!(base > 0) && !changed) continue;
+    const c = productCalc(p);
+    const goods = c.avgCost * USD_RATE;
+    const vat = comm * price;
+    const trueC = goods + ship + ovU + vat;
+    const pd = price - trueC;
+    const pr = price * 0.85 - (goods + ship + ovU) - comm * price * 0.85;
+    const left = Math.max(c.stock, 0);
+    const baseVat = comm * base;
+    const basePd = base - (goods + ship + ovU + baseVat);
+    tLeft += left; tCost += left * trueC;
+    tPDsim += left * pd; tRevSim += left * price;
+    tPDnow += left * basePd; tRevNow += left * base;
+    if (changed) nChg++;
+    body += `<tr${changed ? ' style="background:#fdf6e4"' : ""}><td>${prodLabel(p)}</td>
+      <td class="num"><input class="rin ${changed ? "chg" : ""}" id="sim_p_${p.id}" type="number" min="0" step="0.5" value="${price}" style="width:76px"
+        oninput="simSet('${p.id}',this.value)">${changed ? `<div style="font-size:10px;color:var(--muted)">now ${showU(base)}</div>` : ""}</td>
+      <td class="num calc ${pd < 0 ? "neg" : "hi-sold"}"><b>${showU(pd)}</b> · ${fmtP(price > 0 ? pd / price : 0)}</td>
+      <td class="num calc ${pr < 0 ? "neg" : ""}">${showU(pr)} · ${fmtP(price > 0 ? pr / price : 0)}</td>
+      <td class="num calc"><b>${showU(trueC)}</b></td>
+      <td class="num calc">${showU(goods)}</td><td class="num calc">${showU(ship)}</td>
+      <td class="num calc">${showU(ovU)}</td><td class="num calc">${showU(vat)}</td>
+      <td class="num calc">${fmtN(left)}</td>
+      <td class="num calc ${left * pd < 0 ? "neg" : ""}"><b>${showU(left * pd)}</b></td></tr>`;
+  }
+  let th = `<table><tr><th>Product</th><th class="num">Sale $/u (type to test)</th><th class="num">FINAL net profit /u (direct)</th>
+    <th class="num">via reseller −15% /u</th><th class="num">TOTAL cost $/u</th><th class="num">Goods $/u</th><th class="num">Shipping $/u</th>
+    <th class="num">Mkting + fixed $/u</th><th class="num">VAT/comm $/u</th><th class="num">Left</th><th class="num">TOTAL final profit (direct)</th></tr>`;
+  th += `<tr class="total"><td>TOTAL if everything left sells</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+    <td class="num">${fmtN(tLeft)}</td>
+    <td class="num ${tPDsim < 0 ? "neg" : ""}"><b>${showU(tPDsim)} · ${fmtP(tRevSim > 0 ? tPDsim / tRevSim : 0)}</b></td></tr>`;
+  tEl.innerHTML = `<div class="scrollbox" id="simScroll" style="max-height:480px">` + th + body + "</table></div>";
+  const sEl = document.getElementById("simSummary");
+  if (sEl) {
+    const pctN = tRevNow > 0 ? tPDnow / tRevNow : 0, pctS = tRevSim > 0 ? tPDsim / tRevSim : 0;
+    sEl.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+      <span class="chip" style="background:#f3f4f6">Now: TOTAL final profit <b>${showU(tPDnow)}</b> · ${fmtP(pctN)}</span>
+      <span class="chip" style="background:${tPDsim >= tPDnow ? "#d9ecdd" : "#ffdad6"}">Simulated: <b>${showU(tPDsim)}</b> · ${fmtP(pctS)}</span>
+      <span class="chip" style="background:${tPDsim >= tPDnow ? "#d9ecdd" : "#ffdad6"}">difference <b>${tPDsim - tPDnow >= 0 ? "+" : ""}${showU(tPDsim - tPDnow)}</b> (${nChg} price${nChg === 1 ? "" : "s"} changed)</span></div>`;
+  }
+  const ab = document.getElementById("simApplyBtn");
+  if (ab) { ab.disabled = !nChg; ab.textContent = nChg ? `Apply ${nChg} changed price${nChg === 1 ? "" : "s"} → real price lists` : "Apply changed prices → real price lists"; }
+  if (keepScroll) { const sb = document.getElementById("simScroll"); if (sb) { sb.scrollTop = keepScroll[0]; sb.scrollLeft = keepScroll[1]; } }
+  if (act) { const el = document.getElementById(act); if (el) { try { el.focus(); } catch {} } }
+};
+window.simApply = async () => {
+  const pids = Object.keys(SIM);
+  if (!pids.length) return;
+  const hp = homePos();
+  if (!hp) { alert("Create your locations first (Sales & prices tab)."); return; }
+  if (!(await niceConfirm(`Apply ${pids.length} new price${pids.length === 1 ? "" : "s"}?`,
+    "Each product's Home price becomes the simulated one, and every reseller is set to −15% of it — exactly like the website realignment. Past sales are untouched. Ctrl+Z undoes everything.", "Apply prices"))) return;
+  for (const pid of pids) {
+    const price = SIM[pid];
+    await upsertPosPrice(hp.id, pid, price);
+    for (const pos of sortedPos()) if (pos.id !== hp.id) await upsertPosPrice(pos.id, pid, Math.round(price * 0.85 * 100) / 100);
+  }
+  SIM = {};
+  toast(`✓ ${pids.length} price${pids.length === 1 ? "" : "s"} applied — Ctrl+Z undoes`);
+  render();
 };
 window.clearFilters = () => {
   filters = { from: "", to: "", pos: "", prod: "" };
@@ -2836,7 +2953,7 @@ function render() {
        <button class="btn small gold" style="margin-left:8px" onclick="showTab('inv');openInvDraft('${invDrafts[0].id}')">Open &amp; submit</button></span>`
     : "";
   refreshSelects();
-  renderDash(); renderBreakEven(); renderCFO(); renderDay(); renderProducts(); renderInitInv(); renderInvGrid(); renderImportState(); renderMaintenance(); renderTabToggles(); renderStocks(); renderSellerMatrix(); renderPosStock(); renderTrfDraft(); renderTransferLog(); renderLocChart(); renderResellers(); renderLosses(); renderCatalog(); renderPurchases(); renderPos(); renderSales(); renderPriceList(); renderHistory(); renderGifts(); renderExpenses(); renderCatManager(); renderRecurring();
+  renderDash(); renderBreakEven(); renderSim(); renderCFO(); renderDay(); renderProducts(); renderInitInv(); renderInvGrid(); renderImportState(); renderMaintenance(); renderTabToggles(); renderStocks(); renderSellerMatrix(); renderPosStock(); renderTrfDraft(); renderTransferLog(); renderLocChart(); renderResellers(); renderLosses(); renderCatalog(); renderPurchases(); renderPos(); renderSales(); renderPriceList(); renderHistory(); renderGifts(); renderExpenses(); renderCatManager(); renderRecurring();
 }
 
 /* ================= daily log & calendar ================= */
