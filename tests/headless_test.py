@@ -1096,6 +1096,38 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     showEverything();
     const hid48 = JSON.parse(localStorage.getItem("lanea-hidden"));
     ck("restore clears pages + removed buttons", hid48.mnt.length === 0 && hid48.tabs.length === 0 && mb48().indexOf("fixTetaPrices()") >= 0);
+    // v82 events: exhibition sales tagged with an event name
+    {
+      const nc82 = window.niceConfirm; window.niceConfirm = async () => true;
+      const refs82 = new Set(state.products.map(p => p.ref));
+      const need82 = EVENT_SALES.flatMap(ev => [...ev.lines, ...(ev.gifts || [])].map(l => l.ref)).filter(r => !refs82.has(r));
+      for (const r of [...new Set(need82)]) await addRow("products", { name: r, ref: r });
+      await importEventSales();
+      const ev82 = n => state.sales.filter(s => s.event === n);
+      const rev82 = n => ev82(n).reduce((a, s) => a + s.qty * s.price_per_unit, 0);
+      const u82 = n => ev82(n).reduce((a, s) => a + s.qty, 0);
+      ck("event import: TheSmallville 8 units $153", u82("TheSmallville") === 8 && Math.abs(rev82("TheSmallville") - 153) < 0.01, u82("TheSmallville") + "/" + rev82("TheSmallville"));
+      ck("event import: SSCC 37 units $336", u82("SSCC") === 37 && Math.abs(rev82("SSCC") - 336) < 0.01, u82("SSCC") + "/" + rev82("SSCC"));
+      ck("event import: Toi moi et le chien 19 units $475", u82("Toi moi et le chien") === 19 && Math.abs(rev82("Toi moi et le chien") - 475) < 0.01, u82("Toi moi et le chien") + "/" + rev82("Toi moi et le chien"));
+      ck("event import: JM 35 units $734", u82("JM") === 35 && Math.abs(rev82("JM") - 734) < 0.01, u82("JM") + "/" + rev82("JM"));
+      const gTm = state.gifts.filter(g => /Toi moi et le chien/.test(g.note || ""));
+      ck("event import: Toi moi et le chien 5 free items as gifts", gTm.reduce((a, g) => a + g.qty, 0) === 5, gTm.length);
+      const n82 = state.sales.length, g82 = state.gifts.length;
+      await importEventSales();
+      ck("event import is idempotent", state.sales.length === n82 && state.gifts.length === g82);
+      await addRow("expenses", { date: "2026-12-26", description: "SSCC stand", category: "Exhibitions", amount: 50, event: "SSCC" });
+      renderEvents();
+      const et82 = document.getElementById("eventsTable").innerHTML;
+      ck("Events table lists all events + TOTAL", et82.indexOf("SSCC") >= 0 && et82.indexOf("TheSmallville") >= 0 && et82.indexOf("Toi moi et le chien") >= 0 && et82.indexOf("JM") >= 0 && et82.indexOf("TOTAL — 4 events") >= 0);
+      const st82 = eventStats("SSCC");
+      ck("event net = gross − event expenses", Math.abs(st82.net - (st82.gross - 50)) < 1e-9 && st82.exp === 50);
+      document.getElementById("sl_event").value = "SSCC"; renderSales();
+      ck("sales log filters by event", document.getElementById("salesTable").innerHTML.indexOf("🎪 SSCC") >= 0
+        && document.getElementById("salesTable").innerHTML.indexOf("🎪 TheSmallville") < 0);
+      document.getElementById("sl_event").value = "";
+      ck("maintenance event button disappears once imported", document.getElementById("mntBox").innerHTML.indexOf("importEventSales()") < 0 || (renderMaintenance(), document.getElementById("mntBox").innerHTML.indexOf("importEventSales()") < 0));
+      window.niceConfirm = nc82;
+    }
     __RESULTS.push("DONE");
   } catch (e) {
     __RESULTS.push("EXCEPTION: " + e + " | " + (e && e.stack ? e.stack : ""));

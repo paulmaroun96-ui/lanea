@@ -3545,3 +3545,107 @@ const WEB_USD = {"BAINMOUSSANT500": 30.0, "BAUMLEVRES": 20.0, "CCORPSALOE200": 3
 // 2x Recharge Lait Corporel Nature at $42.50 (flagged to user). Transfers
 // only - revenue comes when they sell.
 const PLACEMENTS_OCT = {"resellers": [{"name": "Rosy", "batches": [{"date": "2026-10-24", "lines": [{"ref": "GELLIMBARB00", "qty": 1}, {"ref": "GELLIMIEL100", "qty": 1}, {"ref": "GELLIMFLEUR100", "qty": 1}, {"ref": "GDLIMO100", "qty": 1}, {"ref": "GELLIMAMDO100", "qty": 1}, {"ref": "GDLIMOMONOI", "qty": 1}, {"ref": "GDLIMOFDC", "qty": 1}, {"ref": "CREMEMONOI200", "qty": 1}, {"ref": "CREMABRI200", "qty": 1}, {"ref": "CCORPSMIEL200", "qty": 1}, {"ref": "CRFOR200", "qty": 1}, {"ref": "CRAMA200", "qty": 1}, {"ref": "CRFDC200", "qty": 1}, {"ref": "CCORPSALOE200", "qty": 1}, {"ref": "SAVAYRUVEDANE", "qty": 1}, {"ref": "SMONOIH", "qty": 1}, {"ref": "GDALOE200H", "qty": 1}, {"ref": "GDMONOI200H", "qty": 1}, {"ref": "GDNAT500", "qty": 1}, {"ref": "ECOGDN500", "qty": 1}]}]}, {"name": "Pascale", "batches": [{"date": "2026-10-25", "lines": [{"ref": "MASQHY20", "qty": 3}, {"ref": "MASQREL20", "qty": 3}, {"ref": "MASQA-A20", "qty": 3}, {"ref": "MASQAF20", "qty": 3}, {"ref": "MASQCE20", "qty": 3}, {"ref": "CREJOU100", "qty": 1}, {"ref": "CRENUI100", "qty": 1}, {"ref": "SERUM30", "qty": 1}, {"ref": "GOMVIS100", "qty": 1}, {"ref": "MASQUEBEAU100", "qty": 1}, {"ref": "EAUMICELLAIRE", "qty": 1}, {"ref": "LAIDEM250", "qty": 1}, {"ref": "CREMARA100", "qty": 1}, {"ref": "BAUMLEVRES", "qty": 1}, {"ref": "CMAINSALOE75", "qty": 1}, {"ref": "CREMAI75", "qty": 1}, {"ref": "CREPIE75", "qty": 1}, {"ref": "GELJAMBES", "qty": 1}, {"ref": "SAVONAMAN", "qty": 1}, {"ref": "SAVONCOQ", "qty": 1}, {"ref": "SAVONFDCE", "qty": 1}, {"ref": "SAVONFO", "qty": 1}, {"ref": "SAVONMIEL", "qty": 1}, {"ref": "SAVONLAITNAT", "qty": 1}, {"ref": "SAVONFIG", "qty": 1}, {"ref": "SAVONKARI", "qty": 1}, {"ref": "SAVONARGAN", "qty": 1}, {"ref": "SAVONHELAV", "qty": 1}, {"ref": "SAVONMONOI", "qty": 1}, {"ref": "SAVONALOE", "qty": 1}, {"ref": "LAITMONOI500", "qty": 1}, {"ref": "MASQUECHM200", "qty": 1}, {"ref": "MASQUECH200", "qty": 1}, {"ref": "SHAMP500", "qty": 1}, {"ref": "SHAMPMONOI500", "qty": 1}, {"ref": "GOMMCORPS200", "qty": 1}, {"ref": "GDNAT500", "qty": 1}, {"ref": "ECOGDN500", "qty": 1}, {"ref": "GELLIMBARB00", "qty": 1}, {"ref": "GELLIMIEL100", "qty": 1}, {"ref": "GELLIMFLEUR100", "qty": 1}, {"ref": "GDLIMO100", "qty": 1}, {"ref": "GELLIMAMDO100", "qty": 1}, {"ref": "GDLIMOMONOI", "qty": 1}, {"ref": "GDLIMOFDC", "qty": 1}, {"ref": "CREMEMONOI200", "qty": 1}, {"ref": "CREMABRI200", "qty": 1}, {"ref": "CCORPSMIEL200", "qty": 1}, {"ref": "CRFOR200", "qty": 1}, {"ref": "CRAMA200", "qty": 1}, {"ref": "CRFDC200", "qty": 1}, {"ref": "CCORPSALOE200", "qty": 1}, {"ref": "SAVAYRUVEDANE", "qty": 1}, {"ref": "SMONOIH", "qty": 1}, {"ref": "GDALOE200H", "qty": 1}, {"ref": "GDMONOI200H", "qty": 1}]}, {"date": "2026-10-26", "lines": [{"ref": "SHAMP500", "qty": 1}, {"ref": "CRENUI100", "qty": 2}, {"ref": "CREJOU100", "qty": 1}, {"ref": "SERUM30", "qty": 1}]}]}]};
+
+/* Exhibition sales (handwritten notebooks, confirmed by the user 2026-12-26).
+   All sold from Home, tagged with the event name. Petits savons ronds split
+   half/half Aloe Vera / Monoï per user; SSCC's 22 extra soaps = $68 total. */
+const EVENT_SALES = [
+  { event: "TheSmallville", date: "2026-12-26", lines: [
+    { ref: "SAVONFIG", qty: 2, price: 11 },
+    { ref: "CREMAI75", qty: 1, price: 26 },
+    { ref: "CRENUI100", qty: 1, price: 55 },
+    { ref: "SAVAYRUVEDANE", qty: 1, price: 17 },
+    { ref: "SAVONFIG", qty: 1, price: 11 },
+    { ref: "SAVONCOQ", qty: 1, price: 11 },
+    { ref: "SAVONHELAV", qty: 1, price: 11 },
+  ] },
+  { event: "SSCC", date: "2026-12-26", lines: [
+    { ref: "CRENUI100", qty: 1, price: 55 },
+    { ref: "CREMAI75", qty: 1, price: 23 },
+    { ref: "CREMEMONOI200", qty: 1, price: 40 },
+    { ref: "SAVONMONOI", qty: 1, price: 5 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "SAVRIALOE", qty: 2, price: 3 },
+    { ref: "SAVRIMONOI", qty: 1, price: 3 },
+    { ref: "SAVAYRUVEDANE", qty: 1, price: 20 },
+    { ref: "SAVRIMONOI", qty: 1, price: 3 },
+    { ref: "BAUMLEVRES", qty: 1, price: 23 },
+    { ref: "CREMAI75", qty: 1, price: 23 },
+    { ref: "SAVONCOQ", qty: 1, price: 11 },
+    { ref: "SAVRIALOE", qty: 1, price: 3 },
+    { ref: "LIQ500FVERCIT", qty: 1, price: 27 },
+    { ref: "SAVRIALOE", qty: 11, price: 68 / 22 },
+    { ref: "SAVRIMONOI", qty: 11, price: 68 / 22 },
+  ] },
+  /* Toi moi et le chien (2 notebook pages, user-corrected 2026-12-26).
+     Block 1 = $303 exactly; shampooing/savon solide/masque capillaire paid $80
+     together (37/15/33 scaled by 80/85); gel jambes $24; masque beauté 40 -10%.
+     Unresolved and NOT booked: "? + petit savon $60" line, "$100 + photo" note. */
+  { event: "Toi moi et le chien", date: "2026-12-26", lines: [
+    { ref: "MASQCE20", qty: 1, price: 11 },
+    { ref: "CREJOU100", qty: 1, price: 55 },
+    { ref: "CRENUI100", qty: 1, price: 55 },
+    { ref: "CREMAI75", qty: 1, price: 26 },
+    { ref: "SPRAYALUN100", qty: 1, price: 26 },
+    { ref: "EAUMICELLAIRE", qty: 1, price: 20 },
+    { ref: "SERUM30", qty: 1, price: 75 },
+    { ref: "CREMEMONOI200", qty: 1, price: 35 },
+    { ref: "SAVRIALOE", qty: 3, price: 3 },
+    { ref: "SAVRIMONOI", qty: 2, price: 3 },
+    { ref: "SAVAYRUVEDANE", qty: 1, price: 17 },
+    { ref: "SHAMPMONOI500", qty: 1, price: 37 * 80 / 85 },
+    { ref: "SHAMPOSOLIDE", qty: 1, price: 15 * 80 / 85 },
+    { ref: "MASQUECH200", qty: 1, price: 33 * 80 / 85 },
+    { ref: "GELJAMBES", qty: 1, price: 24 },
+    { ref: "MASQUEBEAU100", qty: 1, price: 36 },
+  ], gifts: [
+    { ref: "SAVRIALOE", qty: 1, note: "Diana Abou Khalil — Toi moi et le chien" },
+    { ref: "SAVRIMONOI", qty: 1, note: "Diana Abou Khalil — Toi moi et le chien" },
+    { ref: "SAVONANE", qty: 1, note: "Offert — Toi moi et le chien" },
+    { ref: "SAVRIALOE", qty: 1, note: "Offert — Toi moi et le chien" },
+    { ref: "SAVRIMONOI", qty: 1, note: "Offert — Toi moi et le chien" },
+  ] },
+  /* JM (3 notebook pages: Day 1, Day 2 + "JN" page, Day 3; confirmed by user
+     2026-12-26). Day 1 Aloe hand cream 26-1 = 25; "+1$" margin and crème de
+     nuit 55 per Whish total 242; Day 3 = 201 exactly. Shampooing Monoï note on
+     page 3 is a customer order, not booked. 5 small soaps split Aloe/Monoï. */
+  { event: "JM", date: "2026-12-26", lines: [
+    // Day 1
+    { ref: "LAIDEM250", qty: 1, price: 25 },
+    { ref: "CMAINSALOE75", qty: 1, price: 25 },
+    // Day 2
+    { ref: "CREMABRI200", qty: 1, price: 35 },
+    { ref: "LAITMONOI500", qty: 1, price: 60 },
+    { ref: "SAVONKARI", qty: 1, price: 11 },
+    { ref: "GELLIMBARB00", qty: 1, price: 15 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "CREPIE75", qty: 1, price: 26 },
+    { ref: "GDLIMOMONOI", qty: 1, price: 15 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "CREPIE75", qty: 1, price: 26 },
+    { ref: "CREJOU100", qty: 1, price: 55 },
+    { ref: "CRENUI100", qty: 1, price: 55 },
+    { ref: "SAVONARGAN", qty: 1, price: 11 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "MASQHY20", qty: 1, price: 11 },
+    { ref: "SAVONFDCE", qty: 1, price: 11 },
+    // "JN" page
+    { ref: "SAVONCOQ", qty: 1, price: 11 },
+    { ref: "SAVONAMAN", qty: 1, price: 11 },
+    { ref: "SAVRIALOE", qty: 1, price: 3 },
+    { ref: "SAVRIMONOI", qty: 1, price: 3 },
+    { ref: "CMAINSALOE75", qty: 1, price: 23 },
+    { ref: "BAUMLEVRES", qty: 1, price: 23 },
+    // Day 3
+    { ref: "CRFDC200", qty: 1, price: 35 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "SAVRIALOE", qty: 1, price: 3 },
+    { ref: "CREMEMONOI200", qty: 1, price: 35 },
+    { ref: "SAVRIALOE", qty: 1, price: 3 },
+    { ref: "SAVRIMONOI", qty: 1, price: 3 },
+    { ref: "MASQREL20", qty: 2, price: 11 },
+    { ref: "CREMAI75", qty: 2, price: 26 },
+    { ref: "SAVONCOQ", qty: 1, price: 11 },
+    { ref: "MASQREL20", qty: 1, price: 11 },
+  ] },
+];

@@ -620,10 +620,17 @@
     <div class="scrollbox" id="priceList"></div>
   </section>
   <section class="card">
+    <h2>Events &amp; exhibitions</h2>
+    <p class="hint">Every sale and expense tagged with an event name, all days combined. Tag sales in the Daily report (<b>Event</b> box next to Submit) and expenses in the Expenses form. Net = gross profit − event expenses.</p>
+    <div class="scrollbox" id="eventsTable"></div>
+    <datalist id="eventList"></datalist>
+  </section>
+  <section class="card">
     <h2>Sales log</h2>
-    <p class="hint">Every sale, with its total = quantity × selling price. Filter by POS, product or month — the summary follows the filters.</p>
+    <p class="hint">Every sale, with its total = quantity × selling price. Filter by POS, event, product or month — the summary follows the filters.</p>
     <div class="rowform no-print" style="margin-bottom:10px">
       <label>Point of sale<select id="sl_pos" onchange="renderSales()"><option value="">All</option></select></label>
+      <label>Event<select id="sl_event" onchange="renderSales()"><option value="">All</option></select></label>
       <label>Product<select id="sl_prod" onchange="renderSales()"><option value="">All</option></select></label>
       <label>Month<input type="month" id="sl_month" onchange="renderSales()"></label>
       <button class="btn ghost small" type="button" onclick="document.getElementById('sl_month').value='';renderSales()">All months</button>
@@ -646,6 +653,7 @@
       <label>Category<select id="ex_cat"></select></label>
       <label>Amount<input id="ex_amount" type="number" min="0.01" step="0.01" required style="width:110px"></label>
       <label>Currency<select id="ex_cur" style="width:70px"><option value="USD" selected>$</option><option value="EUR">€</option></select></label>
+      <label>Event<input id="ex_event" list="eventList" placeholder="optional — e.g. SSCC" style="width:150px"></label>
       <button class="btn gold" type="submit">Add expense</button>
     </form>
     <p class="hint">Any date works — use it to back-fill old expenses. Today's small costs can also go through the Daily report.</p>
@@ -852,6 +860,7 @@ const LS_DATA = "lanea-books-data";
 const LS_CFG = "lanea-books-supabase";
 let LOW_STOCK = Number(localStorage.getItem("lanea-low-stock") || 5);   // low-stock threshold, editable in Settings
 const LS_LASTPOS = "lanea-last-pos";
+const LS_DAYEVENT = "lanea-day-event";
 const LS_DRAFT = "lanea-books-draft";
 
 /* pending (not yet saved) day lines — survive refreshes via localStorage */
@@ -1944,11 +1953,99 @@ window.delPos = async id => {
 };
 
 /* (sale & gift hints now live inside the daily report — see nrSaleSync / nrGiftSync) */
+/* ================= events / exhibitions ================= */
+function eventChip(name) {
+  return `<span class="chip" style="background:#ede9fe;color:#5b21b6;font-weight:600">🎪 ${esc(name)}</span>`;
+}
+function eventNames() {
+  const set = new Set();
+  for (const s of state.sales) if (s.event) set.add(s.event);
+  for (const e of state.expenses) if (e.event) set.add(e.event);
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
+function eventStats(name) {
+  const sales = state.sales.filter(s => s.event === name);
+  const exps = state.expenses.filter(e => e.event === name);
+  const days = new Set(sales.map(s => s.date).concat(exps.map(e => e.date)).filter(Boolean));
+  const units = sales.reduce((a, s) => a + Number(s.qty), 0);
+  const rev = sales.reduce((a, s) => a + Number(s.qty) * Number(s.price_per_unit), 0);
+  const cogs = sales.reduce((a, s) => a + Number(s.qty) * saleCostOf(s), 0);
+  const exp = exps.reduce((a, e) => a + Number(e.amount), 0);
+  const gross = toE(rev) - cogs;
+  const dates = [...days].sort();
+  return { name, days: days.size, from: dates[0], to: dates[dates.length - 1], units, rev, cogs, gross, exp, net: gross - exp };
+}
+function renderEvents() {
+  const dl = document.getElementById("eventList");
+  const names = eventNames();
+  if (dl) dl.innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+  const sel = document.getElementById("sl_event");
+  if (sel) {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">All</option><option value="__none">(no event)</option>' +
+      names.map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
+    if (cur === "__none") sel.value = "__none";
+  }
+  const el = document.getElementById("eventsTable");
+  if (!el) return;
+  if (!names.length) { el.innerHTML = '<p class="empty">No event-tagged sales or expenses yet.</p>'; return; }
+  const st = names.map(eventStats);
+  const T = st.reduce((a, s) => ({ units: a.units + s.units, rev: a.rev + s.rev, cogs: a.cogs + s.cogs, gross: a.gross + s.gross, exp: a.exp + s.exp, net: a.net + s.net }),
+    { units: 0, rev: 0, cogs: 0, gross: 0, exp: 0, net: 0 });
+  const pct = (n, r) => fmtP(toE(r) > 0 ? n / toE(r) : null);
+  let h = `<table><tr><th>Event</th><th>Dates</th><th class="num">Days</th><th class="num">Units sold</th><th class="num">Revenue ($)</th><th class="num">COGS (€)</th><th class="num">Gross (€)</th><th class="num">Event expenses (€)</th><th class="num">NET (€)</th></tr>`;
+  h += `<tr class="total"><td>TOTAL — ${st.length} event${st.length === 1 ? "" : "s"}</td><td></td><td></td><td class="num">${fmtN(T.units)}</td><td class="num">${showU(T.rev)}</td><td class="num">${showE(T.cogs)}</td><td class="num">${showE(T.gross)}</td><td class="num">${showE(T.exp)}</td><td class="num ${T.net < 0 ? "neg" : ""}"><b>${showE(T.net)}</b> (${pct(T.net, T.rev)})</td></tr>`;
+  for (const s of st) {
+    h += `<tr><td>${eventChip(s.name)}</td><td>${s.from ? fmtD(s.from) + (s.to !== s.from ? " → " + fmtD(s.to) : "") : "—"}</td><td class="num">${s.days}</td>
+      <td class="num">${fmtN(s.units)}</td><td class="num calc">${showU(s.rev)}</td><td class="num calc">${showE(s.cogs)}</td>
+      <td class="num calc">${showE(s.gross)}</td><td class="num calc">${showE(s.exp)}</td>
+      <td class="num ${s.net < 0 ? "neg" : ""}"><b>${showE(s.net)}</b> (${pct(s.net, s.rev)})</td></tr>`;
+  }
+  el.innerHTML = h + "</table>";
+}
+/* probe: does the cloud DB have the event columns yet? */
+async function eventsColumnReady() {
+  if (!remote) return true;
+  const { error } = await client.from("sales").select("event").limit(1);
+  if (error) {
+    alert("Events need a small database update first:\nrun supabase/migration-v9-events.sql in the Supabase SQL editor, then press the button again.");
+    return false;
+  }
+  return true;
+}
+window.importEventSales = async () => {
+  if (typeof EVENT_SALES === "undefined") { alert("Event data not loaded — reload the page."); return; }
+  if (!(await eventsColumnReady())) return;
+  const todo = EVENT_SALES.filter(ev => !state.sales.some(s => s.event === ev.event));
+  if (!todo.length) { toast("These event sales are already imported ✓"); return; }
+  const byRef = {};
+  for (const p of state.products) if (p.ref) byRef[p.ref] = p;
+  const missing = [...new Set(todo.flatMap(ev => [...ev.lines, ...(ev.gifts || [])].map(l => l.ref)).filter(r => !byRef[r]))];
+  if (missing.length) { alert("Unknown products: " + missing.join(", ")); return; }
+  const sum = ev => ev.lines.reduce((a, l) => a + l.qty * l.price, 0);
+  const units = ev => ev.lines.reduce((a, l) => a + l.qty, 0);
+  if (!(await niceConfirm("Import the exhibition sales?",
+    todo.map(ev => `${ev.event}: ${fmtN(units(ev))} units · ${usdF.format(sum(ev))}`).join(" — ") +
+    ". All sold from Home (stock deducts), tagged with the event name.", "Import sales"))) return;
+  let hp = homePos();
+  if (!hp) hp = await addRow("pos", { name: "Home" });
+  if (!hp) return;
+  for (const ev of todo) {
+    for (const g of ev.gifts || [])
+      if (!(await addRow("gifts", { date: ev.date, product_id: byRef[g.ref].id, qty: g.qty, note: g.note }))) return;
+    for (const l of ev.lines)
+      if (!(await addRow("sales", { date: ev.date, pos_id: hp.id, product_id: byRef[l.ref].id, qty: l.qty, price_per_unit: l.price, event: ev.event }))) return;
+  }
+  toast(`Event sales imported ✓ — ${todo.map(ev => `${ev.event} ${usdF.format(sum(ev))}`).join(" · ")}`);
+  render();
+};
+
 function renderSales() {
   const posFilter = document.getElementById("sl_pos").value;
-  const prodFilter = gv("sl_prod"), month = gv("sl_month");
+  const prodFilter = gv("sl_prod"), month = gv("sl_month"), evFilter = gv("sl_event");
   const el = document.getElementById("salesTable");
   const rows = state.sales.filter(s => (!posFilter || s.pos_id === posFilter)
+      && (!evFilter || (evFilter === "__none" ? !s.event : s.event === evFilter))
       && (!prodFilter || s.product_id === prodFilter)
       && (!month || (s.date || "").slice(0, 7) === month))
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
@@ -1965,13 +2062,13 @@ function renderSales() {
       `<span class="chip" style="background:#f3f4f6">COGS ${showE(cogs)}</span>` +
       `<span class="chip" style="background:${g >= 0 ? "#d9ecdd" : "#ffdad6"}">Gross ${showE(g)} (${fmtP(toE(rev) > 0 ? g / toE(rev) : null)})</span>`;
   }
-  let h = `<table><tr><th>Date</th><th>POS</th><th>Product</th><th class="num">Qty</th><th class="num">Price ($)</th><th class="num">Total ($)</th><th class="num">COGS (€)</th><th class="num">Gross (€)</th><th class="no-print"></th></tr>`;
+  let h = `<table><tr><th>Date</th><th>POS</th><th>Event</th><th>Product</th><th class="num">Qty</th><th class="num">Price ($)</th><th class="num">Total ($)</th><th class="num">COGS (€)</th><th class="num">Gross (€)</th><th class="no-print"></th></tr>`;
   let tQ = 0, tT = 0, tC = 0;
   for (const s of rows) {
     const q = Number(s.qty), total = q * Number(s.price_per_unit), cogs = q * saleCostOf(s);
     const g = toE(total) - cogs;
     tQ += q; tT += total; tC += cogs;
-    h += `<tr><td>${fmtD(s.date)}</td><td>${esc(posById(s.pos_id)?.name || "—")}</td><td>${prodLabelById(s.product_id)}</td>
+    h += `<tr${s.event ? ' style="background:#f6f3ff"' : ""}><td>${fmtD(s.date)}</td><td>${esc(posById(s.pos_id)?.name || "—")}</td><td>${s.event ? eventChip(s.event) : ""}</td><td>${prodLabelById(s.product_id)}</td>
       <td class="num">${q}</td><td class="num">${usdF.format(Number(s.price_per_unit))}</td>
       <td class="num calc">${showU(total)}</td><td class="num calc">${showE(cogs)}</td>
       <td class="num calc ${g < 0 ? "neg" : ""}">${showE(g)}</td>
@@ -1979,7 +2076,7 @@ function renderSales() {
         <button class="btn small danger" onclick="delRow('sales','${s.id}')">Del</button></td></tr>`;
   }
   const tG = toE(tT) - tC;
-  h += `<tr class="total"><td>TOTAL</td><td></td><td></td><td class="num">${fmtN(tQ)}</td><td></td>
+  h += `<tr class="total"><td>TOTAL</td><td></td><td></td><td></td><td class="num">${fmtN(tQ)}</td><td></td>
     <td class="num">${showU(tT)}</td><td class="num">${showE(tC)}</td><td class="num ${tG < 0 ? "neg" : ""}">${showE(tG)}</td><td class="no-print"></td></tr></table>`;
   el.innerHTML = h;
 }
@@ -2258,6 +2355,8 @@ document.getElementById("expForm").addEventListener("submit", async ev => {
     category: gv("ex_cat"),
     amount: cv.amount,
   };
+  const exEv = gv("ex_event").trim();
+  if (exEv) row.event = exEv;   // only sent when used — old DBs without the column keep working
   if (!gv("ex_desc").trim() || !(row.amount > 0)) return;
   if (await addRow("expenses", row)) {
     document.getElementById("expForm").reset();
@@ -2359,7 +2458,7 @@ function renderExpenses() {
             <button class="btn small ghost" onclick="expEditCancel()">Cancel</button></td></tr>`;
         continue;
       }
-      h += `<tr><td>${fmtD(e.date)}</td><td>${esc(e.description)}</td>
+      h += `<tr><td>${fmtD(e.date)}</td><td>${esc(e.description)}${e.event ? " " + eventChip(e.event) : ""}</td>
         <td><span class="chip" style="background:${CAT_CHIPS[e.category] || "#f3f4f6"}">${esc(e.category)}</span></td>
         <td class="num">${showE(Number(e.amount))}</td>
         <td class="no-print"><button class="btn small ghost" onclick="expEditStart('${e.id}')">Edit</button>
@@ -3012,7 +3111,7 @@ function render() {
        <button class="btn small gold" style="margin-left:8px" onclick="showTab('inv');openInvDraft('${invDrafts[0].id}')">Open &amp; submit</button></span>`
     : "";
   refreshSelects();
-  renderDash(); renderBreakEven(); renderSim(); renderCFO(); renderDay(); renderProducts(); renderInitInv(); renderInvGrid(); renderImportState(); renderMaintenance(); renderTabToggles(); renderStocks(); renderSellerMatrix(); renderPosStock(); renderTrfDraft(); renderTransferLog(); renderLocChart(); renderResellers(); renderLosses(); renderCatalog(); renderPurchases(); renderPos(); renderSales(); renderPriceList(); renderHistory(); renderGifts(); renderExpenses(); renderCatManager(); renderRecurring();
+  renderDash(); renderBreakEven(); renderSim(); renderCFO(); renderDay(); renderProducts(); renderInitInv(); renderInvGrid(); renderImportState(); renderMaintenance(); renderTabToggles(); renderStocks(); renderSellerMatrix(); renderPosStock(); renderTrfDraft(); renderTransferLog(); renderLocChart(); renderResellers(); renderLosses(); renderCatalog(); renderPurchases(); renderPos(); renderEvents(); renderSales(); renderPriceList(); renderHistory(); renderGifts(); renderExpenses(); renderCatManager(); renderRecurring();
 }
 
 /* ================= daily log & calendar ================= */
@@ -3249,6 +3348,9 @@ function renderReport() {
     <span class="chip" style="background:${repNet >= 0 ? "#d9ecdd" : "#ffdad6"}">Report net ${showE(repNet)}</span>
   </div>
   <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap" class="no-print">
+    <label style="display:inline-flex;gap:6px;align-items:center;font-size:13px">🎪 Event
+      <input id="nr_event" list="eventList" placeholder="optional — e.g. SSCC" style="width:160px" value="${esc(localStorage.getItem(LS_DAYEVENT) || "")}"
+        oninput="localStorage.setItem(LS_DAYEVENT, this.value)"></label>
     <button class="btn gold" id="submitDayBtn" style="padding:12px 28px;font-size:14.5px" onclick="saveDay()"${n ? "" : " disabled"}>Submit daily report${n ? ` (${n} item${n === 1 ? "" : "s"})` : ""}</button>
     ${n ? '<button class="btn ghost" onclick="clearDraft()">Discard report</button>' : ""}
   </div>`;
@@ -3341,16 +3443,21 @@ window.saveDay = async () => {
   const btn = document.getElementById("submitDayBtn");
   if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
   let saved = 0;
+  // optional event tag (Event box next to Submit) — applied to sales + expenses without their own tag
+  const dayEvent = (gv("nr_event") || localStorage.getItem(LS_DAYEVENT) || "").trim();
   for (const kind of ["sales", "gifts", "expenses"]) {
     if (!draft[kind].length) continue;
     const rows = draft[kind].map(d => ({ id: uid(), ...d }));
     // a gift from Home carries no pos_id (also keeps old cloud DBs without the column working)
     if (kind === "gifts") for (const r of rows) if (!r.pos_id) delete r.pos_id;
+    if (kind !== "gifts") for (const r of rows) { if (!r.event && dayEvent) r.event = dayEvent; if (!r.event) delete r.event; }
     if (remote) {
       const { data, error } = await client.from(kind).insert(rows).select();
       if (error) {
         const hint = kind === "gifts" && /pos_id/.test(error.message)
-          ? "\nGift locations need a small database update — run supabase/migration-v6-gift-location.sql in the Supabase SQL editor." : "";
+          ? "\nGift locations need a small database update — run supabase/migration-v6-gift-location.sql in the Supabase SQL editor."
+          : /event/.test(error.message)
+          ? "\nEvents need a small database update — run supabase/migration-v9-events.sql in the Supabase SQL editor." : "";
         alert(`Cloud error while saving ${kind}: ${error.message}${hint}\nAlready-saved lines were kept; the rest is still pending.`);
         if (btn) btn.disabled = false;
         renderDay(); return;
@@ -3640,6 +3747,11 @@ function renderMaintenance() {
   if (!el) return;
   const hasSale = (dt, ref) => state.sales.some(s => s.date === dt && (!ref || (prodById(s.product_id) || {}).ref === ref));
   const items = [
+    { key: "events" + (typeof EVENT_SALES !== "undefined" ? EVENT_SALES.length : 0), fn: "importEventSales()",
+      label: "🎪 Import exhibition sales — " + (typeof EVENT_SALES === "undefined" ? "" : EVENT_SALES
+        .filter(ev => !state.sales.some(s => s.event === ev.event))
+        .map(ev => `${ev.event} (${ev.lines.reduce((a, l) => a + l.qty, 0)} units · $${Math.round(ev.lines.reduce((a, l) => a + l.qty * l.price, 0))})`).join(" + ")),
+      done: typeof EVENT_SALES !== "undefined" && EVENT_SALES.every(ev => state.sales.some(s => s.event === ev.event)) },
     { key: "delivery", fn: "addJuneDeliveryHome()", label: "Add the CMD-2026-06-26 delivery (+1,568 units) into Home",
       done: typeof deliveryAdded === "function" && deliveryAdded() },
     { key: "allsales", fn: "importAllSales()", label: "Import ALL WhatsApp sales Jul–Oct (364 units · $9,151 + 8 gifts)",
@@ -5353,7 +5465,7 @@ window.editSale = async id => {
   const s = state.sales.find(x => x.id === id); if (!s) return;
   if (!confirm("Move this saved sale back into the daily report for editing? Submit the report again to re-save it.")) return;
   await deleteRow("sales", id);
-  draft.sales.push({ date: s.date, pos_id: s.pos_id, product_id: s.product_id, qty: Number(s.qty), price_per_unit: Number(s.price_per_unit) });
+  draft.sales.push({ date: s.date, pos_id: s.pos_id, product_id: s.product_id, qty: Number(s.qty), price_per_unit: Number(s.price_per_unit), ...(s.event ? { event: s.event } : {}) });
   saveDraft(); showTab("day"); setDay(s.date); render();
   toast("Moved into the report — edit it there, then Submit");
 };
