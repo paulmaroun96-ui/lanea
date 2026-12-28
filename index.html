@@ -647,6 +647,23 @@
 <!-- ================= EXPENSES ================= -->
 <div class="tab" id="tab-exp" style="display:none">
   <div class="pagehead"><h1>Expenses</h1><p>All business costs in EUR — add one-off expenses (past or future dates), set recurring ones, and analyse everything.</p></div>
+  <section class="card no-print" style="border:2px solid var(--gold)">
+    <h2 style="margin-bottom:10px">Filter by category</h2>
+    <div id="expCatBtns" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <div class="rowform no-print" style="margin-bottom:8px">
+        <select id="el_cat" onchange="renderExpenses()" style="display:none"><option value="">All</option></select>
+        <button class="btn ghost" onclick="exportExpensesCSV()">Export CSV</button>
+      </div>
+      <div class="scrollbox" id="expensesTable"></div>
+    </section>
+    <div>
+      <section class="card"><h2>By category</h2><div id="expenseCats"></div></section>
+      <section class="card"><h2>By month</h2><div id="expenseMonths"></div></section>
+    </div>
+  </div>
   <section class="card no-print">
     <h2>Add an expense</h2>
     <form class="rowform" id="expForm">
@@ -680,23 +697,6 @@
     </form>
     <div id="recurringList"></div>
   </section>
-  <section class="card no-print" style="border:2px solid var(--gold)">
-    <h2 style="margin-bottom:10px">Filter by category</h2>
-    <div id="expCatBtns" style="display:flex;flex-wrap:wrap;gap:10px"></div>
-  </section>
-  <div class="grid2">
-    <section class="card">
-      <div class="rowform no-print" style="margin-bottom:8px">
-        <select id="el_cat" onchange="renderExpenses()" style="display:none"><option value="">All</option></select>
-        <button class="btn ghost" onclick="exportExpensesCSV()">Export CSV</button>
-      </div>
-      <div class="scrollbox" id="expensesTable"></div>
-    </section>
-    <div>
-      <section class="card"><h2>By category</h2><div id="expenseCats"></div></section>
-      <section class="card"><h2>By month</h2><div id="expenseMonths"></div></section>
-    </div>
-  </div>
 </div>
 
 <!-- ================= SETTINGS ================= -->
