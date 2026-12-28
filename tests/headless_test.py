@@ -679,32 +679,42 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     ck("category manager renders chips + add button",
        document.getElementById("catManager").innerHTML.indexOf("renameCategory(") >= 0
        && document.getElementById("catManager").innerHTML.indexOf("+ New category") >= 0);
-    document.getElementById("be_fix").value = "828";
-    document.getElementById("be_comm").value = "0";
-    document.getElementById("be_ship").value = "0";
-    document.getElementById("be_mix").value = "0";
+    // ===== v83: profitability on invoice FA057555 only (goods, $3,430 shipping, 11% VAT, $600 mkting) =====
+    for (const id of ["be_goods", "be_ship", "be_comm", "be_fix"]) document.getElementById(id).value = "";
     renderBreakEven();
-    const be55 = document.getElementById("beOut").innerHTML;
-    ck("break-even calc: target + pace + verdict", be55.indexOf("Break-even target") >= 0
-       && be55.indexOf("current pace") >= 0 && (be55.indexOf("PROFITABLE") >= 0 || be55.indexOf("below break-even") >= 0));
-    document.getElementById("be_comm").value = "11";
-    renderBreakEven();
-    ck("11% commission flows into the margin", document.getElementById("beOut").innerHTML.indexOf("11.0% commission") >= 0);
-    const beT0 = document.getElementById("beOut").innerHTML.match(/Break-even target.*?<b>([\d,]+) units/s);
-    document.getElementById("be_ship").value = "2";
-    renderBreakEven();
-    const beHtml55 = document.getElementById("beOut").innerHTML;
-    const beT2 = beHtml55.match(/Break-even target.*?<b>([\d,]+) units/s);
-    ck("shipping per unit raises landed cost + break-even", beHtml55.indexOf("shipping") >= 0
-       && beT0 && beT2 && Number(beT2[1].replace(/,/g, "")) > Number(beT0[1].replace(/,/g, "")));
-    document.getElementById("be_ship").value = "0";
-    document.getElementById("be_mix").value = "100";
-    renderBreakEven();
-    const beT3 = document.getElementById("beOut").innerHTML.match(/Break-even target.*?<b>([\d,]+) units/s);
-    ck("100% reseller mix (−15%) raises the break-even", beT3 && beT2 && beT0
-       && Number(beT3[1].replace(/,/g, "")) > Number(beT0[1].replace(/,/g, ""))
-       && document.getElementById("beOut").innerHTML.indexOf("via resellers") >= 0);
-    document.getElementById("be_mix").value = "0";
+    const inv83 = INVOICE_DATA.find(i => i.ref === "FA057555");
+    ck("batch calc: blank inputs default to invoice goods, $3430, 11%, $600",
+       Number(document.getElementById("be_goods").value) === Number(inv83.paid.toFixed(2))
+       && document.getElementById("be_ship").value === "3430" && document.getElementById("be_comm").value === "11"
+       && document.getElementById("be_fix").value === "600");
+    const be83 = document.getElementById("beOut").innerHTML;
+    ck("batch calc: FINAL PROFIT on this invoice + break-even shown", be83.indexOf("FINAL PROFIT on this invoice") >= 0
+       && be83.indexOf("Break-even") >= 0 && be83.replace(/<[^>]*>/g, " ").replace(/[,\s]/g, "").indexOf("1957units") >= 0, be83.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 900));
+    const M83 = batchModel();
+    ck("batch calc: shipping per unit = 3430 / 1957", Math.abs(M83.shipU - 3430 / 1957) < 1e-9);
+    ck("batch calc: goods per unit come from the invoice line (serum)", (() => {
+      const r = M83.rows.find(r => r.p.ref === "SERUM30"); if (!r) return true;
+      const ls = inv83.lines.filter(l => l.key === "SERUM30");
+      const u = ls.reduce((a, l) => a + l.units, 0), c = ls.reduce((a, l) => a + l.units * l.unitCost, 0);
+      return Math.abs(r.goods - c / u * USD_RATE) < 1e-9 && Math.abs(r.vat - 0.11 * r.price) < 1e-9;
+    })());
+    const fin83 = () => window.__beSummary.final;
+    ck("final = sales - VAT - goods - shipping - marketing - free items", (() => { const b = window.__beSummary;
+      return Math.abs(b.final - (b.sales - b.vat - b.goods - b.ship - b.mk - b.freeCost)) < 1e-6; })());
+    const f0 = fin83();
+    document.getElementById("be_ship").value = "6000"; renderBreakEven();
+    ck("more shipping lowers the final profit", fin83() < f0, f0 + " -> " + fin83());
+    document.getElementById("be_ship").value = ""; renderBreakEven();
+    ck("dashboard: 'If I sell EVERYTHING today' card", (renderDash(), document.getElementById("dashHero").innerHTML.indexOf("If I sell EVERYTHING today") >= 0)
+       && document.getElementById("dashHero").innerHTML.indexOf("11% VAT") >= 0);
+    const nx83 = state.expenses.length;
+    await addBatchShipping(); await addBatchShipping();
+    const sx83 = state.expenses.filter(e => /^Shipping — invoice FA057555/.test(e.description || ""));
+    ck("shipping FA057555: one Shipment expense of $3,430, never twice", state.expenses.length === nx83 + 1 && sx83.length === 1
+       && sx83[0].category === "Shipment" && Math.abs(sx83[0].amount - Math.round(3430 / USD_RATE * 100) / 100) < 1e-9 && sx83[0].description.endsWith("($3430)"));
+    const t83 = sellAllToday();
+    ck("sell-all-today math: cash = sales x 0.89, profit = cash - goods - shipping",
+       Math.abs(t83.cashIn - t83.sales * 0.89) < 1e-6 && Math.abs(t83.profit - (t83.cashIn - t83.goods - t83.ship)) < 1e-6);
     // ===== v61: transfer-sheet import → pending list (review before save) =====
     const teta61 = state.pos.find(x => normPosName(x.name) === "teta");
     document.getElementById("ti_to").value = teta61 ? teta61.id : "";
@@ -840,29 +850,29 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     ck("realign: LIVE site price wins (Bain Moussant $30, not the old $27)",
        priceFor(homePos().id, (state.products.find(p => p.ref === "BAINMOUSSANT500") || {}).id) === 30);
     // true-cost table + fixed vs loaded cost distinction
-    document.getElementById("be_ship").value = "1.5";
+    document.getElementById("be_ship").value = "3430";
     renderBreakEven();
     const bp66 = document.getElementById("beProd").innerHTML;
     ck("TOTAL-cost table: goods + shipping + overhead + reseller column",
-       ["TOTAL cost $/u", "Mkting + fixed $/u", "FINAL net profit /u (direct)", "via reseller −15%"].every(c => bp66.indexOf(c) >= 0));
+       ["TOTAL cost $/u", "Mkting + boost $/u", "FINAL net profit /u (direct)", "via reseller −15%"].every(c => bp66.indexOf(c) >= 0));
     ck("TOTAL-profit columns: stock cost + final profit direct/reseller, TOTAL row under header",
-       ["Total cost of stock", "TOTAL final profit (direct)", "(via reseller)", "TOTAL if everything left sells"].every(c => bp66.indexOf(c) >= 0)
-       && (bp66.split("<tr")[2] || "").indexOf("TOTAL if everything left sells") >= 0);
+       ["Total cost", "TOTAL final profit (direct)", "(via reseller)", "TOTAL if the whole invoice sells"].every(c => bp66.indexOf(c) >= 0)
+       && (bp66.split("<tr")[2] || "").indexOf("TOTAL if the whole invoice sells") >= 0);
     // v78.1: VAT/commission inside TOTAL cost + grand totals with the final %
     document.getElementById("be_comm").value = "11";
     renderBreakEven();
     const bp78 = document.getElementById("beProd").innerHTML;
     ck("TOTAL-cost table: VAT/comm column, serum VAT = 7.70 (11% of $70)",
-       bp78.indexOf("VAT/comm $/u") >= 0 && bp78.indexOf("7.70") >= 0);
+       bp78.indexOf("VAT $/u") >= 0 && bp78.indexOf("7.70") >= 0);
     const totRow78 = bp78.split("<tr")[2] || "";
     ck("TOTAL row: grand total cost + TOTAL final profit with overall final %",
        totRow78.indexOf("%") >= 0 && /·\s*-?\d/.test(totRow78.replace(/<[^>]*>/g, " ")));
-    document.getElementById("be_comm").value = "0";
+    document.getElementById("be_comm").value = "11";
     renderBreakEven();
     // v80.1: CSV export of the profitability table
     const csvR = beProdRows();
-    ck("profitability CSV: header + every priced product + TOTAL row with %",
-       csvR.length > 50 && csvR[0][0] === "Product" && csvR[0].length === 16
+    ck("profitability CSV: header + every priced invoice product + TOTAL row with %",
+       csvR.length > 30 && csvR[0][0] === "Product" && csvR[0].length === 16
        && String(csvR[csvR.length - 1][0]).indexOf("TOTAL") === 0
        && String(csvR[csvR.length - 1][14]).indexOf("%") > 0);
     // v81: Total sale + % margin columns
@@ -877,7 +887,7 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     renderSim();
     const st80 = document.getElementById("simTable").innerHTML;
     ck("simulator: same columns, editable sale prices, TOTAL row",
-       ["Sale $/u (type to test)", "FINAL net profit", "TOTAL cost $/u", "simSet(", "TOTAL if everything left sells", "Total sale $"].every(c => st80.indexOf(c) >= 0));
+       ["Sale $/u (type to test)", "FINAL net profit", "TOTAL cost $/u", "simSet(", "TOTAL if the whole invoice sells", "Total sale $"].every(c => st80.indexOf(c) >= 0));
     const simBase = priceFor(homePos().id, serum.id);
     simSet(serum.id, String(simBase + 10));
     ck("simulated price recalcs instantly, REAL list untouched",
@@ -910,7 +920,7 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     ck("matrix: Real profit column minimises", SM_PROFIT === false
        && document.getElementById("sellerMatrix").innerHTML.indexOf("Real profit ($)") < 0);
     toggleSmProfit();
-    document.getElementById("be_ship").value = "0";
+    document.getElementById("be_ship").value = "";
     renderBreakEven();
     // price-bar buttons removable with x
     renderPriceList();
