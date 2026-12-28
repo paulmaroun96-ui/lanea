@@ -1163,7 +1163,7 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
       ck("Jamhour sales keep their 18/19/20 Dec dates", ["2026-12-18","2026-12-19","2026-12-20"].every(d => ev82("Jamhour").some(s => s.date === d)));
       ck("event import: Brumana 79 units $1540", u82("Brumana") === 79 && Math.abs(rev82("Brumana") - 1540) < 0.01, u82("Brumana") + "/" + rev82("Brumana"));
       ck("event import: The Good Thymes 6 units $101.15 (-15%)", u82("The Good Thymes") === 6 && Math.abs(rev82("The Good Thymes") - 101.15) < 0.01, u82("The Good Thymes") + "/" + rev82("The Good Thymes"));
-      const bx82 = state.expenses.filter(x => x.event === "Brumana");
+      const bx82 = state.expenses.filter(x => x.event === "Brumana" && !/^Event fee/.test(x.description || ""));
       ck("Brumana food expenses booked ($34, tagged, $ suffix)", bx82.length === 3 && bx82.some(x => x.description === "Food \u2014 cr\u00eape \u2014 Brumana Day 1 ($12)"), bx82.map(x => x.description).join("|"));
       ck("Brumana 2 small-soap gifts", state.gifts.filter(g => /Brumana/.test(g.note || "")).length === 2);
       {
@@ -1190,7 +1190,8 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
       ck("event best-sellers: top-3 chips per event", document.getElementById("eventsTopChips").innerHTML.indexOf("1. ") >= 0);
       ck("petit savon priced $3, cost 0", priceFor(homePos().id, state.products.find(p => p.ref === "SAVRIALOE").id) === 3);
       const st82 = eventStats("SSCC");
-      ck("event net = gross − event expenses", Math.abs(st82.net - (st82.gross - 50)) < 1e-9 && st82.exp === 50);
+      const fee82 = state.expenses.filter(x => x.event === "SSCC" && /^Event fee/.test(x.description || "")).reduce((t, x) => t + Number(x.amount), 0);
+      ck("event net = gross − event expenses", Math.abs(st82.net - (st82.gross - 50 - fee82)) < 1e-9 && Math.abs(st82.exp - 50 - fee82) < 1e-9);
       document.getElementById("sl_event").value = "SSCC"; renderSales();
       ck("sales log filters by event", document.getElementById("salesTable").innerHTML.indexOf("🎪 SSCC") >= 0
         && document.getElementById("salesTable").innerHTML.indexOf("🎪 TheSmallville") < 0);
