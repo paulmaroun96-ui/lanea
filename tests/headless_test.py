@@ -1113,14 +1113,14 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
       ck("event import: Yarziyyat 24 units $547", u82("Yarziyyat") === 24 && Math.abs(rev82("Yarziyyat") - 547) < 0.01, u82("Yarziyyat") + "/" + rev82("Yarziyyat"));
       const gTm = state.gifts.filter(g => /Toi moi et le chien/.test(g.note || ""));
       ck("event import: Toi moi et le chien 5 free items as gifts", gTm.reduce((a, g) => a + g.qty, 0) === 5, gTm.length);
-      ck("event import: Backyard 112 units $1814", u82("Backyard") === 112 && Math.abs(rev82("Backyard") - 1814) < 0.01, u82("Backyard") + "/" + rev82("Backyard"));
+      ck("event import: Backyard 114 units $1866", u82("Backyard") === 114 && Math.abs(rev82("Backyard") - 1866) < 0.01, u82("Backyard") + "/" + rev82("Backyard"));
       ck("event import never creates products", !state.products.some(p => p.ref === "CREMNAT200" || p.ref === "SAVBARBE75"));
       ck("Backyard sales keep their own day dates", new Set(ev82("Backyard").map(s => s.date)).size === 7);
       ck("Backyard broken gel douche logged as a loss", (state.losses || []).some(x => /Backyard/.test(x.reason || "") && (prodById(x.product_id) || {}).ref === "GELLIMFLEUR100"));
       ck("Backyard gift dated 13/12", state.gifts.some(g => g.note === "Cadeau \u2014 Backyard" && g.date === "2026-12-13"));
-      ck("event import: Jamhour 70 units $1285", u82("Jamhour") === 70 && Math.abs(rev82("Jamhour") - 1285) < 0.01, u82("Jamhour") + "/" + rev82("Jamhour"));
+      ck("event import: Jamhour 72 units $1317", u82("Jamhour") === 72 && Math.abs(rev82("Jamhour") - 1317) < 0.01, u82("Jamhour") + "/" + rev82("Jamhour"));
       ck("Jamhour sales keep their 18/19/20 Dec dates", ["2026-12-18","2026-12-19","2026-12-20"].every(d => ev82("Jamhour").some(s => s.date === d)));
-      ck("event import: Brumana 78 units $1523", u82("Brumana") === 78 && Math.abs(rev82("Brumana") - 1523) < 0.01, u82("Brumana") + "/" + rev82("Brumana"));
+      ck("event import: Brumana 79 units $1540", u82("Brumana") === 79 && Math.abs(rev82("Brumana") - 1540) < 0.01, u82("Brumana") + "/" + rev82("Brumana"));
       const bx82 = state.expenses.filter(x => x.event === "Brumana");
       ck("Brumana food expenses booked ($34, tagged, $ suffix)", bx82.length === 3 && bx82.some(x => x.description === "Food \u2014 cr\u00eape \u2014 Brumana Day 1 ($12)"), bx82.map(x => x.description).join("|"));
       ck("Brumana 2 small-soap gifts", state.gifts.filter(g => /Brumana/.test(g.note || "")).length === 2);

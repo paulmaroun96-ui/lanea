@@ -4160,9 +4160,9 @@ const EVENT_SALES = [
      "Savon de R… 15" = SMONOIH; unnamed masks; "Hydraness 100%" 17 = SMONOIH;
      Day 3 bracket "101" vs 37+60+11 = 108 booked at list. Crossed hand cream
      (26-17-9 swap) not booked; page-3 cash box and wish list not booked. */
-  /* PENDING new products (user 2026-12-28, not in the catalog yet - add these
-     lines once the products exist): 19/12 Savon de Rasage 1 x $15;
-     20/12 Hydr'aness Savon Nature 1 x $17. */
+  /* Added 2026-12-28 once the products existed (invoice FA057555): 19/12 Savon
+     de rasage = Savon à barbe SAVBARB $15; 20/12 Hydr'aness Savon Nature SNATUREH
+     $17. Jamhour = 72 units / $1,317. */
   { event: "Jamhour", date: "2026-12-18", lines: [
     // Day 1 — 18/12
     { date: "2026-12-18", ref: "LAIDEM250", qty: 1, price: 25 },
@@ -4188,6 +4188,7 @@ const EVENT_SALES = [
     { date: "2026-12-19", ref: "SAVONCOQ", qty: 1, price: 11 },
     { date: "2026-12-19", ref: "CREMAI75", qty: 1, price: 26 },
     { date: "2026-12-19", ref: "CREPIE75", qty: 1, price: 26 },
+    { date: "2026-12-19", ref: "SAVBARB", qty: 1, price: 15 },
     { date: "2026-12-19", ref: "MASQA-A20", qty: 1, price: 11 },
     { date: "2026-12-19", ref: "MASQCE20", qty: 1, price: 11 },
     { date: "2026-12-19", ref: "MASQAF20", qty: 1, price: 11 },
@@ -4199,6 +4200,7 @@ const EVENT_SALES = [
     // Day 3 — 20/12
     { date: "2026-12-20", ref: "CMAINSALOE75", qty: 1, price: 26 },
     { date: "2026-12-20", ref: "MASQHY20", qty: 1, price: 11 },
+    { date: "2026-12-20", ref: "SNATUREH", qty: 1, price: 17 },
     { date: "2026-12-20", ref: "SHAMPMONOI500", qty: 1, price: 37 },
     { date: "2026-12-20", ref: "LAITMONOI500", qty: 1, price: 60 },
     { date: "2026-12-20", ref: "MASQHY20", qty: 1, price: 11 },
@@ -4220,8 +4222,8 @@ const EVENT_SALES = [
   ] },
   /* Backyard (7 notebook pages, 10-16 Dec 2026, confirmed 2026-12-28; each line
      carries its own date). Booked: 112 units / $1814. 34 small soaps split
-     Aloe/Monoi. NOT booked (user: no new products in the app): 15/12 Creme Corps
-     Nature $35 + Savon de rasage $17. Paul cash note ignored per user. */
+     Aloe/Monoi. 15/12 Creme Corps Nature $35 + Savon de rasage $17 added 2026-12-28
+     (CRNAT200 / SAVBARB, from invoice FA057555) -> 114 units / $1,866. Paul cash note ignored per user. */
   { event: "Backyard", date: "2026-12-10", lines: [
     // Day 1 — 10/12
     { date: "2026-12-10", ref: "MASQHY20", qty: 1, price: 11 },
@@ -4296,7 +4298,10 @@ const EVENT_SALES = [
     { date: "2026-12-14", ref: "SAVRIMONOI", qty: 2, price: 10 / 3 },
     { date: "2026-12-14", ref: "SAVRIALOE", qty: 5, price: 3 },
     { date: "2026-12-14", ref: "SAVRIMONOI", qty: 4, price: 3 },
-    // Day 6 — 15/12 ('Crème Nature 35' + 'savon après rasage 17' NOT booked)
+    // Day 6 — 15/12 ('Crème Nature 35' + 'savon après rasage 17' added 28/12 once
+    // the products existed: Crème corps Nature CRNAT200, Savon à barbe SAVBARB)
+    { date: "2026-12-15", ref: "CRNAT200", qty: 1, price: 35 },
+    { date: "2026-12-15", ref: "SAVBARB", qty: 1, price: 17 },
     { date: "2026-12-15", ref: "MASQAF20", qty: 1, price: 11 },
     { date: "2026-12-15", ref: "SAVONCOQ", qty: 1, price: 11 },
     { date: "2026-12-15", ref: "SAVONMIEL", qty: 1, price: 11 },
@@ -4332,7 +4337,8 @@ const EVENT_SALES = [
      Nature, unnamed cremes corps = Monoi, Day 3 lait = Monoi 500, small soaps split
      Aloe/Monoi. Day 1 "Gel ... 26" = Gel Jambes Legeres; "Creme Corps Pied" = a
      creme corps, not pieds (scent unknown -> Monoi). Day 6 "Pel..." removed.
-     HELD, NOT booked: Day 3 "Soin de ...", Day 4 "Savon rasage" (no such product). */
+     HELD, NOT booked: Day 3 "Soin de ...", Day 4 "Savon rasage" now booked as Savon à barbe SAVBARB
+     (2026-12-28) at $17 - no price on the page, Backyard's price used. */
   { event: "Brumana", date: "2026-12-26", lines: [
     // Day 1
     { ref: "SAVRIALOE", qty: 1, price: 3 },
@@ -4377,6 +4383,7 @@ const EVENT_SALES = [
     { ref: "GELJAMBES", qty: 1, price: 26 },
     { ref: "CREMEMONOI200", qty: 3, price: 35 },
     { ref: "BAUMLEVRES", qty: 1, price: 23 },
+    { ref: "SAVBARB", qty: 1, price: 17 },
     // Day 6
     { ref: "SHAMPMONOI500", qty: 1, price: 37 },
     { ref: "MASQHY20", qty: 2, price: 11 },
