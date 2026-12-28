@@ -450,7 +450,7 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
        && prodLabel(state.products.find(p => p.ref === "MASQHY20")).indexOf("<b>") >= 0);
     // ===== v36.1: deodorant has a real price and sorts alphabetically =====
     const deo = state.products.find(p => p.ref === "SPRAYALUN100");
-    ck("deodorant priced $23, no longer a freebie", RETAIL_USD["SPRAYALUN100"] === 23 && !isFreebie(deo));
+    ck("deodorant priced (live site $26), no longer a freebie", RETAIL_USD["SPRAYALUN100"] === 26 && !isFreebie(deo));
     const names2 = [...state.products].sort(prodSort).map(p => prodShort(p));
     const deoIx = names2.findIndex(n => n.indexOf("odorant") >= 0);
     ck("deodorant sorts in the D's (before Eau Micellaire, after Crème)",
@@ -705,16 +705,38 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     document.getElementById("be_ship").value = "6000"; renderBreakEven();
     ck("more shipping lowers the final profit", fin83() < f0, f0 + " -> " + fin83());
     document.getElementById("be_ship").value = ""; renderBreakEven();
-    ck("dashboard: 'If I sell EVERYTHING today' card", (renderDash(), document.getElementById("dashHero").innerHTML.indexOf("If I sell EVERYTHING today") >= 0)
+    ck("dashboard: 'NET PROFIT if I sell EVERYTHING today' card", (renderDash(), document.getElementById("dashHero").innerHTML.indexOf("NET PROFIT if I sell EVERYTHING today") >= 0)
        && document.getElementById("dashHero").innerHTML.indexOf("11% VAT") >= 0);
     const nx83 = state.expenses.length;
     await addBatchShipping(); await addBatchShipping();
     const sx83 = state.expenses.filter(e => /^Shipping — invoice FA057555/.test(e.description || ""));
     ck("shipping FA057555: one Shipment expense of $3,430, never twice", state.expenses.length === nx83 + 1 && sx83.length === 1
        && sx83[0].category === "Shipment" && Math.abs(sx83[0].amount - Math.round(3430 / USD_RATE * 100) / 100) < 1e-9 && sx83[0].description.endsWith("($3430)"));
+    // event fee $155 — every event except Art of Living + JM, never twice
+    state.sales.push({ id: "aol-test", date: "2026-12-05", product_id: state.products[0].id, qty: 0, price_per_unit: 0, event: "Art of Living" });
+    const fe0 = state.expenses.length;
+    await addEventFees(); await addEventFees();
+    const fees = state.expenses.filter(e => /^Event fee — /.test(e.description || ""));
+    const feeEv = fees.map(e => e.event);
+    ck("event fee: $155 on every event except Art of Living and JM, once each",
+       fees.length === EVENT_SALES.length - 1 && state.expenses.length === fe0 + fees.length
+       && !feeEv.includes("JM") && !feeEv.includes("Art of Living") && feeEv.includes("Jamhour") && feeEv.includes("SSCC")
+       && fees.every(e => e.category === "Exhibitions" && e.description.endsWith("($155)") && Math.abs(e.amount - Math.round(155 / USD_RATE * 100) / 100) < 1e-9),
+       fees.length + " fees: " + feeEv.join(","));
+    state.sales = state.sales.filter(s => s.id !== "aol-test");
+    state.expenses = state.expenses.filter(e => !/^Event fee — /.test(e.description || ""));
     const t83 = sellAllToday();
-    ck("sell-all-today math: cash = sales x 0.89, profit = cash - goods - shipping",
-       Math.abs(t83.cashIn - t83.sales * 0.89) < 1e-6 && Math.abs(t83.profit - (t83.cashIn - t83.goods - t83.ship)) < 1e-6);
+    ck("sell-all-today math: cash = sales x 0.89, stock profit = cash - goods (shipping already in expenses)",
+       Math.abs(t83.cashIn - t83.sales * 0.89) < 1e-6 && Math.abs(t83.profit - (t83.cashIn - t83.goods)) < 1e-6);
+    ck("NET if I sell everything = lifetime net $ + stock profit", Math.abs(t83.total - (lifetimeNetEUR().net * USD_RATE + t83.profit)) < 1e-6);
+    const nb84 = sellAllToday().total;
+    await addRow("expenses", { date: "2026-12-29", description: "test exp", category: "Other", amount: 100 });
+    ck("NET if I sell everything drops with a new expense", Math.abs(sellAllToday().total - (nb84 - 100 * USD_RATE)) < 1e-6);
+    await deleteRow("expenses", state.expenses.find(e => e.description === "test exp").id);
+    ck("live-site prices: serum $75, donkey soap $13, RETAIL aligned to WEB", WEB_USD.SERUM30 === 75 && RETAIL_USD.SAVONANE === 13 && RETAIL_USD.CRNAT200 === 35);
+    await syncLivePrices();
+    ck("match-prices button: no gaps left, resellers at -15%", livePriceGaps().length === 0
+       && state.pos.filter(x => x.id !== homePos().id).every(x => priceFor(x.id, serum.id) === 63.75));
     // ===== v61: transfer-sheet import → pending list (review before save) =====
     const teta61 = state.pos.find(x => normPosName(x.name) === "teta");
     document.getElementById("ti_to").value = teta61 ? teta61.id : "";
@@ -844,9 +866,9 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     ck("realign: Home = website price, resellers = −15% (serum $70 → $59.50)",
        priceFor(homePos().id, serum.id) === RETAIL_USD[serum.ref]
        && priceFor(teta65.id, serum.id) === Math.round(RETAIL_USD[serum.ref] * 0.85 * 100) / 100);
-    ck("realign: Pharma's existing sales re-priced to her list (9.5 → list)",
+    ck("realign: Pharma's existing sales re-priced to her list (9.5 → list = 0.85 x $11 site price)",
        state.sales.some(s => s.pos_id === pharma65.id && s.product_id === sav65.id
-         && Number(s.price_per_unit) === priceFor(pharma65.id, sav65.id)) && priceFor(pharma65.id, sav65.id) === 8.5);
+         && Number(s.price_per_unit) === priceFor(pharma65.id, sav65.id)) && priceFor(pharma65.id, sav65.id) === 9.35);
     ck("realign: LIVE site price wins (Bain Moussant $30, not the old $27)",
        priceFor(homePos().id, (state.products.find(p => p.ref === "BAINMOUSSANT500") || {}).id) === 30);
     // true-cost table + fixed vs loaded cost distinction
@@ -862,8 +884,8 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     document.getElementById("be_comm").value = "11";
     renderBreakEven();
     const bp78 = document.getElementById("beProd").innerHTML;
-    ck("TOTAL-cost table: VAT/comm column, serum VAT = 7.70 (11% of $70)",
-       bp78.indexOf("VAT $/u") >= 0 && bp78.indexOf("7.70") >= 0);
+    ck("TOTAL-cost table: VAT column, serum VAT = 8.25 (11% of the live $75)",
+       bp78.indexOf("VAT $/u") >= 0 && bp78.indexOf("8.25") >= 0);
     const totRow78 = bp78.split("<tr")[2] || "";
     ck("TOTAL row: grand total cost + TOTAL final profit with overall final %",
        totRow78.indexOf("%") >= 0 && /·\s*-?\d/.test(totRow78.replace(/<[^>]*>/g, " ")));

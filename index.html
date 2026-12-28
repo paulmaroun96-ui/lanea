@@ -1414,8 +1414,19 @@ async function importInvoices() {
 }
 
 /* ================= rendering: dashboard ================= */
-/* every unit in stock (all locations) sold today at the Home price: cash after VAT,
-   profit after the goods cost of that stock + shipping per unit of the current invoice */
+/* every unit in stock (all locations) sold today at the Home (= live site) price.
+   cashIn = sales − VAT; stock profit = cashIn − goods cost of that stock (shipping is
+   already inside your expenses, so it is NOT taken twice).
+   NET if I sell everything today = lifetime net so far ($) + stock profit — live:
+   it moves with every sale, expense, gift and loss you record. */
+function lifetimeNetEUR() {
+  let rev = 0, cogs = 0;
+  for (const s of state.sales) { const q = Number(s.qty); rev += q * Number(s.price_per_unit); cogs += q * saleCostOf(s); }
+  const exp = state.expenses.reduce((a, e) => a + Number(e.amount), 0);
+  const gifts = state.gifts.reduce((a, g) => a + Number(g.qty) * giftCostOf(g), 0);
+  const losses = (state.losses || []).filter(l => !l.deleted).reduce((a, l) => a + Number(l.qty) * avgCostOf(l.product_id), 0);
+  return { rev, cogs, exp, gifts, losses, net: toE(rev) - cogs - exp - gifts - losses };
+}
 function sellAllToday() {
   const M = batchModel();
   let units = 0, sales = 0, goods = 0;
@@ -1425,8 +1436,9 @@ function sellAllToday() {
     const price = homeSalePrice(p);
     units += left; sales += left * (price > 0 ? price : 0); goods += left * c.avgCost * USD_RATE;
   }
-  const vat = M.P.comm, ship = units * M.shipU, cashIn = sales * (1 - vat);
-  return { units, sales, vat, cashIn, goods, ship, profit: cashIn - goods - ship };
+  const vat = M.P.comm, cashIn = sales * (1 - vat), profit = cashIn - goods;
+  const L = lifetimeNetEUR(), netNowUSD = L.net * USD_RATE;
+  return { units, sales, vat, cashIn, goods, profit, L, netNowUSD, total: netNowUSD + profit };
 }
 function renderDash() {
   const sales = filteredSales(), expenses = filteredExpenses();
@@ -1451,7 +1463,7 @@ function renderDash() {
   for (const p of state.products) {
     const c = productCalc(p);
     stockValue += c.stockValue; stockUnits += Math.max(c.stock, 0);
-    stockRetail += Math.max(c.stock, 0) * ((typeof RETAIL_USD !== "undefined" && p.ref && RETAIL_USD[p.ref]) || 0);
+    stockRetail += Math.max(c.stock, 0) * homeSalePrice(p);
   }
   const lowList = state.products.map(p => ({ p, c: productCalc(p) }))
     .filter(x => (x.c.iq + x.c.purQty) > 0 && x.c.stock <= LOW_STOCK)
@@ -1464,8 +1476,8 @@ function renderDash() {
     ["payments", "Total revenue", showU(revenue), `≈ ${showE(revEUR)} · ${fmtN(units)} units sold`, ""],
     ["local_shipping", "Total spent", showE(spent), `goods ${showE(purCost)} (${fmtN(purUnits)} u) + expenses ${showE(expTotal)}`, ""],
     ["savings", "NET PROFIT", showE(net), `${fmtP(revEUR > 0 ? net / revEUR : null)} margin — after COGS, expenses, gifts & losses`, net < 0 ? "red" : ""],
-    (() => { const t = sellAllToday(); return ["sell", "If I sell EVERYTHING today", showU(t.cashIn),
-      `${fmtN(t.units)} units × your prices = ${showU(t.sales)} − ${(t.vat * 100).toFixed(0)}% VAT · <b>profit ${showU(t.profit)}</b> after goods ${showU(t.goods)} + shipping ${showU(t.ship)}`, t.profit < 0 ? "red" : ""]; })(),
+    (() => { const t = sellAllToday(); return ["rocket_launch", "NET PROFIT if I sell EVERYTHING today", showU(t.total),
+      `net so far ${showU(t.netNowUSD)} (all sales − goods sold − ALL expenses − gifts − losses) + stock ${showU(t.profit)}: ${fmtN(t.units)} units × live-site prices = ${showU(t.sales)} − ${(t.vat * 100).toFixed(0)}% VAT − goods ${showU(t.goods)}. Updates with every new sale or expense.`, t.total < 0 ? "red" : ""]; })(),
   ].map(mkCard).join("");
   const cards = [
     ["shopping_bag", "Units bought", fmtN(purUnits), `goods received · ${showE(purCost)} paid`, ""],
@@ -2135,6 +2147,29 @@ function eventDeficits() {
   }
   return out;
 }
+/* user 2026-12-29: every product = lanea-lb.com price at Home, −15% at every reseller */
+function livePriceGaps() {
+  const gaps = [], hp = homePos();
+  if (typeof WEB_USD === "undefined") return gaps;
+  for (const p of state.products) {
+    const w = p.ref ? WEB_USD[p.ref] : undefined;
+    if (!(w > 0)) continue;
+    for (const pos of sortedPos()) {
+      const want = (hp && pos.id === hp.id) ? w : Math.round(w * 0.85 * 100) / 100;
+      if (priceFor(pos.id, p.id) !== want) gaps.push({ pos, p, want });
+    }
+  }
+  return gaps;
+}
+window.syncLivePrices = async () => {
+  const g = livePriceGaps();
+  if (!g.length) { toast("All prices already match lanea-lb.com ✓"); return; }
+  if (!(await niceConfirm(`Match ${g.length} price${g.length === 1 ? "" : "s"} to lanea-lb.com?`,
+    `Home = the live-site price, every reseller = −15% of it, for every product sold on the site (${[...new Set(g.map(x => prodShort(x.p)))].slice(0, 6).join(", ")}${g.length > 6 ? "…" : ""}). Past sales are NOT changed. Ctrl+Z undoes.`, "Match prices"))) return;
+  for (const x of g) await upsertPosPrice(x.pos.id, x.p.id, x.want);
+  toast(`✓ ${g.length} prices now match lanea-lb.com`);
+  render();
+};
 window.addBatchShipping = async () => {
   if (state.expenses.some(e => /^Shipping — invoice FA057555/.test(e.description || ""))) { toast("Shipping of FA057555 is already in your expenses ✓"); return; }
   const cv = expToEUR(3430, "USD");
@@ -2142,6 +2177,32 @@ window.addBatchShipping = async () => {
     toast(`Shipping added ✓ — $3,430 = ${eurF.format(cv.amount)} (Shipment)`);
     render();
   }
+};
+/* $155 participation fee per event (user 2026-12-29) — EVERY event except
+   Art of Living and JM; covers events in the data file AND events typed in the app */
+const EVENT_FEE_USD = 155;
+const eventFeeExcluded = n => { const k = normPosName(n); return k === "jm" || k.indexOf("artofliving") >= 0; };
+const eventFeeDesc = n => `Event fee — ${n}`;
+function eventFeeTodo() {
+  const first = {};
+  const see = (n, d) => { if (!n) return; if (!(n in first) || (d && (!first[n] || d < first[n]))) first[n] = d || first[n] || ""; };
+  if (typeof EVENT_SALES !== "undefined") for (const ev of EVENT_SALES) see(ev.event, ev.date);
+  for (const s of state.sales) see(s.event, s.date);
+  for (const e of state.expenses) see(e.event, "");
+  return Object.keys(first).filter(n => !eventFeeExcluded(n)
+    && !state.expenses.some(e => String(e.description || "").indexOf(eventFeeDesc(n) + " (") === 0))
+    .map(n => ({ name: n, date: first[n] || todayISO() }));
+}
+window.addEventFees = async () => {
+  const todo = eventFeeTodo();
+  if (!todo.length) { toast("The $155 event fees are already in your expenses ✓"); return; }
+  if (!(await niceConfirm(`Add $${EVENT_FEE_USD} expense to ${todo.length} event(s)?`,
+    todo.map(t => t.name).join(", ") + ` — total $${fmtN(EVENT_FEE_USD * todo.length)} (Exhibitions). Art of Living and JM are left out.`, "Add fees"))) return;
+  const cv = expToEUR(EVENT_FEE_USD, "USD");
+  for (const t of todo)
+    if (!(await addRow("expenses", { date: t.date, description: eventFeeDesc(t.name) + cv.suffix, category: "Exhibitions", amount: cv.amount, event: t.name }))) return;
+  toast(`Event fees added ✓ — ${todo.length} × $${EVENT_FEE_USD}`);
+  render();
 };
 window.importEventSales = async () => {
   if (typeof EVENT_SALES === "undefined") { alert("Event data not loaded — reload the page."); return; }
@@ -3927,8 +3988,12 @@ function renderMaintenance() {
   if (!el) return;
   const hasSale = (dt, ref) => state.sales.some(s => s.date === dt && (!ref || (prodById(s.product_id) || {}).ref === ref));
   const items = [
+    { key: "liveprices", fn: "syncLivePrices()", label: "💲 Match all prices to lanea-lb.com — " + livePriceGaps().length + " price(s) differ (Home = site price, resellers −15%)",
+      done: !livePriceGaps().length },
     { key: "ship057555", fn: "addBatchShipping()", label: "🚚 Add the shipping of invoice FA057555 — $3,430 (Shipment, dated 28/12/2026)",
       done: state.expenses.some(e => /^Shipping — invoice FA057555/.test(e.description || "")) },
+    { key: "eventfee155", fn: "addEventFees()", label: "🎪 Add the $155 event fee — " + eventFeeTodo().map(t => t.name).join(", ") + " (not Art of Living / JM)",
+      done: !eventFeeTodo().length },
     { key: "events" + (typeof EVENT_SALES !== "undefined" ? EVENT_SALES.length : 0), fn: "importEventSales()",
       label: "🎪 Import exhibition sales — " + eventDeficits()
         .map(t => `${t.ev.event} (+${t.sales.reduce((a, l) => a + l.qty, 0)} units · $${Math.round(t.sales.reduce((a, l) => a + l.qty * l.price, 0))})`).join(" + "),
