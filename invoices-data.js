@@ -1695,6 +1695,483 @@ const INVOICE_DATA = [
     "unitCost": 7.0308
    }
   ]
+ },
+ {
+  "ref": "FA057555",
+  "date": "2026-09-04",
+  "supplier": "Au pays des Ânes",
+  "paid": 10914.67,
+  "lines": [
+   {
+    "key": "BAUMLEVRES",
+    "ref": "12BAUMLEVRES",
+    "name": "Baume à lèvres au lait d'ânesse bio 15 ml",
+    "units": 24,
+    "unitCost": 5.0472
+   },
+   {
+    "key": "COFDECC",
+    "ref": "10COFDECC",
+    "name": "Coffret découverte savon concave",
+    "units": 2,
+    "unitCost": 0.0
+   },
+   {
+    "key": "CREMABRI200",
+    "ref": "6CREMABRI200",
+    "name": "Crème corps Abricot 200 ml",
+    "units": 24,
+    "unitCost": 7.3767
+   },
+   {
+    "key": "CCORPSALOE200",
+    "ref": "6CCORPSALOE200",
+    "name": "Crème corps Aloe Vera 200 ml",
+    "units": 24,
+    "unitCost": 7.3767
+   },
+   {
+    "key": "CRAMA200",
+    "ref": "6CRAMA200",
+    "name": "Crème corps Amande Douce 200 ml",
+    "units": 24,
+    "unitCost": 7.3767
+   },
+   {
+    "key": "CRFOR200",
+    "ref": "6CRFOR200",
+    "name": "Crème corps Fleur d'Oranger 200 ml",
+    "units": 24,
+    "unitCost": 7.3767
+   },
+   {
+    "key": "CRFDC200",
+    "ref": "6CRFDC200",
+    "name": "Crème corps Fleur de cerisier 200 ml",
+    "units": 24,
+    "unitCost": 7.3767
+   },
+   {
+    "key": "CCORPSMIEL200",
+    "ref": "6CCORPSMIEL200",
+    "name": "Crème corps Miel 200 ml",
+    "units": 24,
+    "unitCost": 7.3767
+   },
+   {
+    "key": "CREMEMONOI200",
+    "ref": "6CREMEMONOI200",
+    "name": "Crème corps Monoï 200 ml",
+    "units": 24,
+    "unitCost": 7.3767
+   },
+   {
+    "key": "CRNAT200",
+    "ref": "6CRNAT200",
+    "name": "Crème corps Nature 200 ml",
+    "units": 35,
+    "unitCost": 7.3767
+   },
+   {
+    "key": "CREJOU100",
+    "ref": "15CREJOU100",
+    "name": "Crème de jour au lait d'ânesse bio 100 ml",
+    "units": 10,
+    "unitCost": 6.0826
+   },
+   {
+    "key": "CRENUI100",
+    "ref": "15CRENUI100",
+    "name": "Crème de nuit au lait d'ânesse bio 100 ml",
+    "units": 15,
+    "unitCost": 6.0826
+   },
+   {
+    "key": "CREMAI75",
+    "ref": "15CREMAI75",
+    "name": "Crème pour les mains au lait d'ânesse 75 ml",
+    "units": 45,
+    "unitCost": 6.0826
+   },
+   {
+    "key": "CMAINSALOE75",
+    "ref": "15CMAINSALOE75",
+    "name": "Crème pour les mains Aloe Vera 75 ml",
+    "units": 30,
+    "unitCost": 6.0826
+   },
+   {
+    "key": "CREPIE75",
+    "ref": "15CREPIE75",
+    "name": "Crème pour les pieds au lait d'ânesse 75 ml",
+    "units": 30,
+    "unitCost": 6.0826
+   },
+   {
+    "key": "SPRAYALUN100",
+    "ref": "12SPRAYALUN100",
+    "name": "Déodorant pierre d'alun spray 100 ml",
+    "units": 12,
+    "unitCost": 4.8993
+   },
+   {
+    "key": "EAUMICELLAIRE",
+    "ref": "10EAUMICELLAIRE",
+    "name": "Eau micellaire au lait d'ânesse bio 150 ml",
+    "units": 20,
+    "unitCost": 4.0581
+   },
+   {
+    "key": "GDMONOI500",
+    "ref": "9GDMONOI500",
+    "name": "Gel douche au lait d'ânesse Monoï 500 ml",
+    "units": 18,
+    "unitCost": 8.5045
+   },
+   {
+    "key": "GELLIMABRI100",
+    "ref": "14GELLIMABRI100",
+    "name": "Gel douche limonade Abricot 100 ml",
+    "units": 12,
+    "unitCost": 4.0119
+   },
+   {
+    "key": "GELLIMNATU100",
+    "ref": "14GELLIMNATU100",
+    "name": "Gel douche limonade Nature 100 ml",
+    "units": 24,
+    "unitCost": 4.0119
+   },
+   {
+    "key": "GELJAMBES",
+    "ref": "20GELJAMBES",
+    "name": "Gel jambes légères 100 ml",
+    "units": 50,
+    "unitCost": 5.8237
+   },
+   {
+    "key": "GOMVIS100",
+    "ref": "10GOMVIS100",
+    "name": "Gommage visage au lait d'ânesse bio 100 ml",
+    "units": 10,
+    "unitCost": 6.9885
+   },
+   {
+    "key": "LAITFDC500",
+    "ref": "9LAITFDC500",
+    "name": "Lait corporel Fleur de cerisier 500 ml",
+    "units": 27,
+    "unitCost": 11.3239
+   },
+   {
+    "key": "LAITMONOI500",
+    "ref": "9LAITMONOI500",
+    "name": "Lait corporel au lait d'ânesse bio Monoï 500 ml",
+    "units": 90,
+    "unitCost": 11.1113
+   },
+   {
+    "key": "LAIDEM250",
+    "ref": "10LAIDEM250",
+    "name": "Lait démaquillant au lait d'ânesse 250 ml",
+    "units": 20,
+    "unitCost": 5.7498
+   },
+   {
+    "key": "MASQA-A20",
+    "ref": "20MASQA-A20",
+    "name": "Masque Anti-âge en tissu 20 ml",
+    "units": 20,
+    "unitCost": 2.4866
+   },
+   {
+    "key": "MASQAF20",
+    "ref": "20MASQAF20",
+    "name": "Masque Anti-fatigue en tissu 20 ml",
+    "units": 20,
+    "unitCost": 2.4866
+   },
+   {
+    "key": "MASQUECH200",
+    "ref": "6MASQUECH200",
+    "name": "Masque capillaire au lait d'ânesse 200 ml",
+    "units": 12,
+    "unitCost": 6.933
+   },
+   {
+    "key": "MASQUECHM200",
+    "ref": "6MASQUECHM200",
+    "name": "Masque capillaire Monoï 200 ml",
+    "units": 12,
+    "unitCost": 6.933
+   },
+   {
+    "key": "MASQCE20",
+    "ref": "20MASQCE20",
+    "name": "Masque Coup d'éclat en tissu 20 ml",
+    "units": 20,
+    "unitCost": 2.4866
+   },
+   {
+    "key": "MASQUEBEAU100",
+    "ref": "10MASQUEBEAU100",
+    "name": "Masque de beauté au lait d'ânesse 100 ml",
+    "units": 10,
+    "unitCost": 6.9885
+   },
+   {
+    "key": "MASQHY20",
+    "ref": "20MASQHY20",
+    "name": "Masque Hydratant en tissu 20 ml",
+    "units": 20,
+    "unitCost": 2.4866
+   },
+   {
+    "key": "MASQREL20",
+    "ref": "20MASQREL20",
+    "name": "Masque Relaxant en tissu 20 ml",
+    "units": 20,
+    "unitCost": 2.4866
+   },
+   {
+    "key": "PRESMASQUES",
+    "ref": "PRESMASQUES",
+    "name": "Présentoir pour masques visage",
+    "units": 4,
+    "unitCost": 0.0
+   },
+   {
+    "key": "ECOGDM500",
+    "ref": "8ECOGDM500",
+    "name": "Recharge gel douche Monoï 500 ml",
+    "units": 13,
+    "unitCost": 7.5339
+   },
+   {
+    "key": "ECOLCM500",
+    "ref": "8ECOLCM500",
+    "name": "Recharge lait corporel Monoï 500 ml",
+    "units": 108,
+    "unitCost": 9.5213
+   },
+   {
+    "key": "ECOSHN500",
+    "ref": "8ECOSHN500",
+    "name": "Recharge shampoing 500 ml",
+    "units": 108,
+    "unitCost": 9.6138
+   },
+   {
+    "key": "SAVBARB",
+    "ref": "18SAVBARB",
+    "name": "Savon à barbe au lait d'ânesse bio 75 g",
+    "units": 18,
+    "unitCost": 3.6884
+   },
+   {
+    "key": "SAVANELAV",
+    "ref": "64SAVANELAV",
+    "name": "Savon âne au lait d'ânesse bio 145 g Lavande",
+    "units": 64,
+    "unitCost": 1.932
+   },
+   {
+    "key": "SAVONANE",
+    "ref": "64SAVANENAT",
+    "name": "Savon âne au lait d'ânesse bio 145 g",
+    "units": 64,
+    "unitCost": 1.932
+   },
+   {
+    "key": "SAVAYRUVEDANE",
+    "ref": "16SAVAYRUVEDANE",
+    "name": "Savon Ayurved'âne 100 g",
+    "units": 64,
+    "unitCost": 4.4787
+   },
+   {
+    "key": "SAVRILAV",
+    "ref": "54SAVRILAV",
+    "name": "Savon invité rond Lavande",
+    "units": 54,
+    "unitCost": 0.0
+   },
+   {
+    "key": "SAVRINAT",
+    "ref": "54SAVRINAT",
+    "name": "Savon invité rond Nature",
+    "units": 54,
+    "unitCost": 0.0
+   },
+   {
+    "key": "SAVRIROSE",
+    "ref": "54SAVRIROSE",
+    "name": "Savon invité rond Rose",
+    "units": 54,
+    "unitCost": 0.0
+   },
+   {
+    "key": "LIQ500FLCOT",
+    "ref": "6LIQ500FLCOT",
+    "name": "Savon liquide Fleur de Coton 500 ml",
+    "units": 6,
+    "unitCost": 6.7019
+   },
+   {
+    "key": "LIQ500FVERCIT",
+    "ref": "6LIQ500FVERCIT",
+    "name": "Savon liquide Verveine Citron 500 ml",
+    "units": 6,
+    "unitCost": 6.7019
+   },
+   {
+    "key": "SNATUREH",
+    "ref": "16SNATUREH",
+    "name": "Savon naturel Nature Hydr'aness 100 g",
+    "units": 32,
+    "unitCost": 4.4672
+   },
+   {
+    "key": "SAVONLAITNAT",
+    "ref": "24SAVONLAITNAT",
+    "name": "Savon rond Nature 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONALOE",
+    "ref": "24SAVONALOE",
+    "name": "Savon rond Aloe Vera 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONAMAN",
+    "ref": "24SAVONAMAN",
+    "name": "Savon rond Amande 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONARGAN",
+    "ref": "24SAVONARGAN",
+    "name": "Savon rond Argan 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONCHEV",
+    "ref": "24SAVONCHEV",
+    "name": "Savon rond Chèvrefeuille 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONFIG",
+    "ref": "24SAVONFIG",
+    "name": "Savon rond Figue 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONFO",
+    "ref": "24SAVONFO",
+    "name": "Savon rond Fleur d'Oranger 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONKARI",
+    "ref": "24SAVONKARI",
+    "name": "Savon rond Karité 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONHELAV",
+    "ref": "24SAVONHELAV",
+    "name": "Savon rond Lavande 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONMIEL",
+    "ref": "24SAVONMIEL",
+    "name": "Savon rond Miel 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONMONOI",
+    "ref": "24SAVONMONOI",
+    "name": "Savon rond Monoï 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SAVONROSE",
+    "ref": "24SAVONROSE",
+    "name": "Savon rond Rose 100 g",
+    "units": 24,
+    "unitCost": 1.9043
+   },
+   {
+    "key": "SERUM30",
+    "ref": "12SERUM30",
+    "name": "Sérum au lait d'ânesse 30 ml",
+    "units": 24,
+    "unitCost": 8.9575
+   },
+   {
+    "key": "SHAMP500",
+    "ref": "9SHAMP500",
+    "name": "Shampooing au lait d'ânesse bio 500 ml",
+    "units": 90,
+    "unitCost": 10.5844
+   },
+   {
+    "key": "SHAMPMONOI500",
+    "ref": "9SHAMPMONOI500",
+    "name": "Shampooing au lait d'ânesse bio Monoï 500 ml",
+    "units": 90,
+    "unitCost": 10.5844
+   },
+   {
+    "key": "SHAMPOSOLIDE",
+    "ref": "18SHAMPOSOLIDE",
+    "name": "Shampooing solide au lait d'ânesse 100 g",
+    "units": 36,
+    "unitCost": 4.0073
+   },
+   {
+    "key": "TESTEURCCAB",
+    "ref": "TESTEURCCAB",
+    "name": "Testeur crème corps abricot",
+    "units": 1,
+    "unitCost": 0.0
+   },
+   {
+    "key": "TESTEURCCAV",
+    "ref": "TESTEURCCAV",
+    "name": "Testeur crème corps aloe vera",
+    "units": 1,
+    "unitCost": 0.0
+   },
+   {
+    "key": "TESTEURCCAM",
+    "ref": "TESTEURCCAM",
+    "name": "Testeur crème corps amande",
+    "units": 1,
+    "unitCost": 0.0
+   },
+   {
+    "key": "TESTEURCCFO",
+    "ref": "TESTEURCCFO",
+    "name": "Testeur crème corps fleur d'oranger",
+    "units": 1,
+    "unitCost": 0.0
+   }
+  ]
  }
 ];
 

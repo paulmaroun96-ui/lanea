@@ -61,12 +61,12 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
 (async () => {
   try {
     await importInvoices();
-    ck("import 109 products / 233 lines", state.products.length === 109 && state.purchases.length === 233);
+    ck("import 119 products / 300 lines", state.products.length === 119 && state.purchases.length === 300);
     const serum = state.products.find(p => p.ref === "SERUM30");
     await setInitial(serum.id, "initial_qty", "12");
-    ck("initial stock adds (96+12=108)", productCalc(serum).stock === 108, "stock=" + productCalc(serum).stock);
+    ck("initial stock adds (120+12=132)", productCalc(serum).stock === 132, "stock=" + productCalc(serum).stock);
     await resetInitials();
-    ck("resetInitials -> 96, all zero", productCalc(serum).stock === 96 && state.products.every(p => Number(p.initial_qty || 0) === 0));
+    ck("resetInitials -> 120, all zero", productCalc(serum).stock === 120 && state.products.every(p => Number(p.initial_qty || 0) === 0));
 
     globalThis.niceConfirm = async () => true;
     // ===== Book1 FULL import: sales + gifts history, then counts snapped =====
