@@ -1100,7 +1100,7 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     {
       const nc82 = window.niceConfirm; window.niceConfirm = async () => true;
       const refs82 = new Set(state.products.map(p => p.ref));
-      const need82 = EVENT_SALES.flatMap(ev => [...ev.lines, ...(ev.gifts || [])].map(l => l.ref)).filter(r => !refs82.has(r));
+      const need82 = EVENT_SALES.flatMap(ev => [...ev.lines, ...(ev.gifts || [])].map(l => l.ref)).filter(r => !refs82.has(r) && !(typeof EVENT_NEW_PRODUCTS !== "undefined" && EVENT_NEW_PRODUCTS[r]));
       for (const r of [...new Set(need82)]) await addRow("products", { name: r, ref: r });
       await importEventSales();
       const ev82 = n => state.sales.filter(s => s.event === n);
@@ -1113,7 +1113,8 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
       ck("event import: Yarziyyat 24 units $547", u82("Yarziyyat") === 24 && Math.abs(rev82("Yarziyyat") - 547) < 0.01, u82("Yarziyyat") + "/" + rev82("Yarziyyat"));
       const gTm = state.gifts.filter(g => /Toi moi et le chien/.test(g.note || ""));
       ck("event import: Toi moi et le chien 5 free items as gifts", gTm.reduce((a, g) => a + g.qty, 0) === 5, gTm.length);
-      ck("event import: Backyard 109 units $1754", u82("Backyard") === 109 && Math.abs(rev82("Backyard") - 1754) < 0.01, u82("Backyard") + "/" + rev82("Backyard"));
+      ck("event import: Backyard 114 units $1866", u82("Backyard") === 114 && Math.abs(rev82("Backyard") - 1866) < 0.01, u82("Backyard") + "/" + rev82("Backyard"));
+      ck("event import creates missing products (Crème Corps Nature, Savon après-rasage)", ["CREMNAT200", "SAVBARBE75"].every(r => ev82("Backyard").some(s => (prodById(s.product_id) || {}).ref === r)));
       ck("Backyard sales keep their own day dates", new Set(ev82("Backyard").map(s => s.date)).size === 7);
       ck("Backyard broken gel douche logged as a loss", (state.losses || []).some(x => /Backyard/.test(x.reason || "") && (prodById(x.product_id) || {}).ref === "GELLIMFLEUR100"));
       ck("Backyard gift dated 13/12", state.gifts.some(g => g.note === "Cadeau \u2014 Backyard" && g.date === "2026-12-13"));

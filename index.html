@@ -2075,12 +2075,20 @@ window.importEventSales = async () => {
   const byRef = {};
   for (const p of state.products) if (p.ref) byRef[p.ref] = p;
   const missing = [...new Set(todo.flatMap(t => [...t.sales, ...t.gifts, ...t.losses].map(l => l.ref)).filter(r => !byRef[r]))];
-  if (missing.length) { alert("Unknown products: " + missing.join(", ")); return; }
+  // products sold at an event but not in any invoice yet: create them first
+  const canMake = missing.filter(r => typeof EVENT_NEW_PRODUCTS !== "undefined" && EVENT_NEW_PRODUCTS[r]);
+  const unknown = missing.filter(r => !canMake.includes(r));
+  if (unknown.length) { alert("Unknown products: " + unknown.join(", ")); return; }
   const sum = t => t.sales.reduce((a, l) => a + l.qty * l.price, 0);
   const units = t => t.sales.reduce((a, l) => a + l.qty, 0);
   if (!(await niceConfirm("Import the exhibition sales?",
     todo.map(t => `${t.ev.event}: ${fmtN(units(t))} units · ${usdF.format(sum(t))}${t.gifts.length ? ` + ${t.gifts.reduce((a, g) => a + g.qty, 0)} gifted` : ""}${t.losses.length ? ` + ${t.losses.reduce((a, x) => a + x.qty, 0)} broken/lost` : ""}${(t.expenses || []).length ? ` + expenses $${t.expenses.reduce((a, x) => a + Number(x.usd), 0)}` : ""}`).join(" — ") +
     ". All from Home (stock deducts), tagged with the event name. Only lines not yet in your books are added.", "Import sales"))) return;
+  for (const r of canMake) {
+    const np = await addRow("products", { name: EVENT_NEW_PRODUCTS[r].name, ref: r, category: null, initial_qty: 0, initial_cost: 0 });
+    if (!np) return;
+    byRef[r] = np;
+  }
   let hp = homePos();
   if (!hp) hp = await addRow("pos", { name: "Home" });
   if (!hp) return;
