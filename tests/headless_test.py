@@ -1070,7 +1070,16 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     document.getElementById("ee_date").value = ex51.date;
     document.getElementById("ee_cat").value = "Marketing";
     await expEditSave(ex51.id);
-    ck("inline save updates the row in place", state.expenses.some(e => e.id === ex51.id && e.description === "Qudra renamed test" && Number(e.amount) === 700) && EXP_EDIT === null);
+    ck("inline save updates the row in place ($ entry → € booked, $ kept in description)", state.expenses.some(e => e.id === ex51.id && e.description === "Qudra renamed test ($700)" && Math.abs(Number(e.amount) - 700 / USD_RATE) < 0.01) && EXP_EDIT === null);
+    await updateRow("expenses", ex51.id, { description: "Qudra ($800)", amount: 695.65 });
+    expEditStart(ex51.id);
+    ck("edit box shows the amount in $ (800, not €695.65) and description without the ($) tag",
+       document.getElementById("expensesTable").innerHTML.indexOf('value="800"') >= 0
+       && document.getElementById("expensesTable").innerHTML.indexOf('value="Qudra"') >= 0);
+    document.getElementById("ee_desc").value = "Qudra"; document.getElementById("ee_amt").value = "800";
+    document.getElementById("ee_date").value = ex51.date; document.getElementById("ee_cat").value = "Marketing";
+    await expEditSave(ex51.id);
+    ck("saving an unchanged $ amount keeps the booked € exactly", state.expenses.some(e => e.id === ex51.id && e.description === "Qudra ($800)" && Number(e.amount) === 695.65));
     await updateRow("expenses", ex51.id, { description: "Qudra ($800)", amount: 695.65 });
     // ===== v49: Apr–Jun pre-baseline history (records only, Home stock pinned) =====
     const h49 = homePos();

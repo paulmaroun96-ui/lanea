@@ -2540,13 +2540,29 @@ window.delRecurring = async id => {
 let EXP_EDIT = null;
 window.expEditStart = id => { EXP_EDIT = id; renderExpenses(); };
 window.expEditCancel = () => { EXP_EDIT = null; renderExpenses(); };
+/* edit shows the amount in $ (what the user typed originally): the "($X)" kept in
+   the description, else EUR x rate; saving converts back to the booked EUR */
+const expUsdOf = e => {
+  const m = /\s*\(\$([0-9]+(?:\.[0-9]+)?)\)\s*$/.exec(e.description || "");
+  return m ? Number(m[1]) : Math.round(Number(e.amount) * USD_RATE * 100) / 100;
+};
+const expDescBase = d => String(d || "").replace(/\s*\(\$[0-9]+(?:\.[0-9]+)?\)\s*$/, "");
 window.expEditSave = async id => {
   const d = document.getElementById("ee_date"), de = document.getElementById("ee_desc"),
-        c = document.getElementById("ee_cat"), a = document.getElementById("ee_amt");
+        c = document.getElementById("ee_cat"), a = document.getElementById("ee_amt"),
+        cu = document.getElementById("ee_cur");
   if (!d || !de || !c || !a) return;
-  const amt = Math.round(Number(a.value) * 100) / 100;
-  if (!de.value.trim() || !(amt > 0)) { alert("Description and a positive amount (in €) are required."); return; }
-  if (await updateRow("expenses", id, { date: d.value || todayISO(), description: de.value.trim(), category: c.value, amount: amt })) {
+  const e0 = state.expenses.find(x => x.id === id);
+  const cur = cu && cu.value === "EUR" ? "EUR" : "USD";
+  const typed = Math.round(Number(a.value) * 100) / 100;
+  if (!de.value.trim() || !(typed > 0)) { alert("Description and a positive amount are required."); return; }
+  let amt, desc = expDescBase(de.value.trim());
+  if (cur === "USD") {
+    // unchanged $ amount -> keep the booked EUR exactly (no rate drift on old rows)
+    amt = e0 && typed === expUsdOf(e0) ? Number(e0.amount) : expToEUR(typed, "USD").amount;
+    desc += ` ($${typed})`;
+  } else amt = typed;
+  if (await updateRow("expenses", id, { date: d.value || todayISO(), description: desc, category: c.value, amount: amt })) {
     EXP_EDIT = null;
     toast("Expense updated ✓ (Ctrl+Z undoes it)");
     render();
@@ -2588,9 +2604,10 @@ function renderExpenses() {
       t += Number(e.amount);
       if (e.id === EXP_EDIT) {
         h += `<tr style="background:#fff8e6"><td><input id="ee_date" type="date" value="${esc(e.date || "")}" style="width:135px"></td>
-          <td><input id="ee_desc" value="${esc(e.description)}" style="width:95%;min-width:200px"></td>
+          <td><input id="ee_desc" value="${esc(expDescBase(e.description))}" style="width:95%;min-width:200px"></td>
           <td><select id="ee_cat">${CATEGORIES.map(c => `<option ${c === e.category ? "selected" : ""}>${c}</option>`).join("")}</select></td>
-          <td class="num"><input id="ee_amt" type="number" step="0.01" min="0" value="${Number(e.amount)}" style="width:90px;text-align:right"> €</td>
+          <td class="num"><input id="ee_amt" type="number" step="0.01" min="0" value="${expUsdOf(e)}" style="width:90px;text-align:right">
+            <select id="ee_cur" onchange="const a=document.getElementById('ee_amt');a.value=this.value==='EUR'?Math.round(Number(a.value)/USD_RATE*100)/100:Math.round(Number(a.value)*USD_RATE*100)/100"><option value="USD" selected>$</option><option value="EUR">€</option></select></td>
           <td class="no-print"><button class="btn small gold" onclick="expEditSave('${e.id}')">Save</button>
             <button class="btn small ghost" onclick="expEditCancel()">Cancel</button></td></tr>`;
         continue;
