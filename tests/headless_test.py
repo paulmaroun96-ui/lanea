@@ -724,6 +724,13 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
        && fees.every(e => e.category === "Exhibitions" && e.description.endsWith("($155)") && Math.abs(e.amount - Math.round(155 / USD_RATE * 100) / 100) < 1e-9),
        fees.length + " fees: " + feeEv.join(","));
     state.sales = state.sales.filter(s => s.id !== "aol-test");
+    renderExpenses();
+    const cb = document.getElementById("expCatBtns").innerHTML;
+    ck("expenses: big category buttons (All + every category with totals)", cb.indexOf('data-c=""') >= 0 && CATEGORIES.every(c => cb.indexOf('data-c="' + esc(c) + '"') >= 0) && cb.indexOf("Exhibitions") >= 0);
+    setExpCat("Exhibitions");
+    ck("expenses: clicking a category button filters the list", document.getElementById("el_cat").value === "Exhibitions"
+       && document.getElementById("expensesTable").innerHTML.indexOf("TOTAL expenses — Exhibitions") >= 0);
+    setExpCat("");
     state.expenses = state.expenses.filter(e => !/^Event fee — /.test(e.description || ""));
     const t83 = sellAllToday();
     ck("sell-all-today math: cash = sales x 0.89, stock profit = cash - goods (shipping already in expenses)",

@@ -680,10 +680,14 @@
     </form>
     <div id="recurringList"></div>
   </section>
+  <section class="card no-print" style="border:2px solid var(--gold)">
+    <h2 style="margin-bottom:10px">Filter by category</h2>
+    <div id="expCatBtns" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+  </section>
   <div class="grid2">
     <section class="card">
       <div class="rowform no-print" style="margin-bottom:8px">
-        <label>Category filter<select id="el_cat" onchange="renderExpenses()"><option value="">All</option></select></label>
+        <select id="el_cat" onchange="renderExpenses()" style="display:none"><option value="">All</option></select>
         <button class="btn ghost" onclick="exportExpensesCSV()">Export CSV</button>
       </div>
       <div class="scrollbox" id="expensesTable"></div>
@@ -2629,8 +2633,29 @@ window.expEditSave = async id => {
     render();
   }
 };
+/* big always-visible category filter (user: "the category filter is the main part") */
+window.setExpCat = c => { const el = document.getElementById("el_cat"); if (el) { el.value = c; renderExpenses(); } };
+function renderExpCatBtns(catFilter) {
+  const box = document.getElementById("expCatBtns");
+  if (!box) return;
+  const tot = {}, cnt = {};
+  let all = 0;
+  for (const e of state.expenses) { const k = e.category || "Other"; tot[k] = (tot[k] || 0) + Number(e.amount); cnt[k] = (cnt[k] || 0) + 1; all += Number(e.amount); }
+  const cats = [...new Set([...CATEGORIES, ...Object.keys(tot)])];
+  const btn = (val, label, n, amt, bg) => {
+    const on = catFilter === val;
+    return `<button type="button" data-c="${esc(val)}" onclick="setExpCat(this.dataset.c)" style="cursor:pointer;min-width:150px;padding:12px 16px;border-radius:12px;text-align:left;font:inherit;
+      border:${on ? "3px solid var(--gold)" : "1px solid #d6dfe1"};background:${on ? "var(--gold)" : (bg || "#fff")};color:${on ? "#fff" : "inherit"};box-shadow:${on ? "0 2px 8px rgba(0,0,0,.15)" : "none"}">
+      <div style="font-size:16px;font-weight:700">${esc(label)}</div>
+      <div style="font-size:20px;font-weight:700;margin-top:4px">${showE(amt)}</div>
+      <div style="font-size:12px;opacity:.8">${fmtN(n)} expense${n === 1 ? "" : "s"}</div></button>`;
+  };
+  box.innerHTML = btn("", "All", state.expenses.length, all, "#f6f8f9")
+    + cats.map(c => btn(c, c, cnt[c] || 0, tot[c] || 0, CAT_CHIPS[c])).join("");
+}
 function renderExpenses() {
   const catFilter = document.getElementById("el_cat").value;
+  renderExpCatBtns(catFilter);
   const el = document.getElementById("expensesTable");
   const rows = state.expenses.filter(e => !catFilter || e.category === catFilter)
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
