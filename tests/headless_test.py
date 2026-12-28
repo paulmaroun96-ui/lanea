@@ -731,6 +731,30 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     ck("expenses: clicking a category button filters the list", document.getElementById("el_cat").value === "Exhibitions"
        && document.getElementById("expensesTable").innerHTML.indexOf("TOTAL expenses — Exhibitions") >= 0);
     setExpCat("");
+    // multi-line expense entry + event => Exhibitions
+    const sv = (id, v) => { document.getElementById(id).value = v; };
+    const ne0 = state.expenses.length;
+    expDraft = []; saveExpDraft();
+    sv("ex_date", "2026-12-20"); sv("ex_cat", "Marketing"); sv("ex_cur", "USD"); sv("ex_event", "");
+    sv("ex_desc", "Flyers"); sv("ex_amount", "40"); addExpenseLine();
+    sv("ex_event", "ZZ Test Event"); sv("ex_desc", "Table rent"); sv("ex_amount", "60"); addExpenseLine();
+    sv("ex_event", ""); sv("ex_desc", "Taxi"); sv("ex_amount", "10"); addExpenseLine();
+    ck("multi expenses: 3 pending lines, nothing saved yet, date/category kept between lines",
+       expDraft.length === 3 && state.expenses.length === ne0 && expDraft[2].date === "2026-12-20" && expDraft[2].category === "Marketing"
+       && document.getElementById("expDraftBox").innerHTML.indexOf("Save all expenses (3") >= 0);
+    ck("multi expenses: a line with an event is forced to Exhibitions", expDraft[1].category === "Exhibitions");
+    updExpLine(2, "event", "ZZ Test Event");
+    ck("multi expenses: adding an event on a pending line switches it to Exhibitions", expDraft[2].category === "Exhibitions");
+    await saveExpDraftAll();
+    const nw = state.expenses.slice(ne0);
+    ck("multi expenses: Save all books every line ($ -> EUR, $ in description) and empties the list",
+       nw.length === 3 && expDraft.length === 0 && nw.some(e => e.description === "Flyers ($40)" && e.category === "Marketing" && Math.abs(e.amount - Math.round(40 / USD_RATE * 100) / 100) < 1e-9)
+       && nw.some(e => e.description === "Table rent ($60)" && e.category === "Exhibitions" && e.event === "ZZ Test Event"));
+    const wrong = state.expenses.find(e => e.description === "Table rent ($60)");
+    wrong.category = "Marketing";
+    await fixEventExpenseCats();
+    ck("fix button moves existing event expenses to Exhibitions", wrong.category === "Exhibitions" && eventExpWrongCat().length === 0);
+    for (const e of nw) await deleteRow("expenses", e.id);
     state.expenses = state.expenses.filter(e => !/^Event fee — /.test(e.description || ""));
     const t83 = sellAllToday();
     ck("sell-all-today math: cash = sales x 0.89, stock profit = cash - goods (shipping already in expenses)",
