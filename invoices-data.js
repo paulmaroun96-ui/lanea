@@ -4413,9 +4413,15 @@ const EVENT_SALES = [
     { desc: "Food — Brumana Day 2 (Peter)", usd: 2, cat: "Exhibitions" },
   ] },
   /* The Good Thymes (user 2026-12-28, date not given -> 2026-12-26 like the other
-     undated events). $119. The 3 savons ($11 each) had no scent -> Savon Rond
-     Nature (default); creme corps Monoi at the $35 event price. */
+     undated events). ALL SALES AT -15% (user): 119 x 0.85 = $101.15. The 3 savons
+     had no scent -> Savon Rond Nature (default). `replaces` = the first version's
+     full-price lines, swapped out if they were already imported. */
   { event: "The Good Thymes", date: "2026-12-26", lines: [
+    { ref: "CREMEMONOI200", qty: 1, price: 29.75 },
+    { ref: "CMAINSALOE75", qty: 1, price: 22.10 },
+    { ref: "SAVONLAITNAT", qty: 3, price: 9.35 },
+    { ref: "LAIDEM250", qty: 1, price: 21.25 },
+  ], replaces: [
     { ref: "CREMEMONOI200", qty: 1, price: 35 },
     { ref: "CMAINSALOE75", qty: 1, price: 26 },
     { ref: "SAVONLAITNAT", qty: 3, price: 11 },

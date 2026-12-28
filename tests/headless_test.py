@@ -1121,10 +1121,20 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
       ck("event import: Jamhour 72 units $1317", u82("Jamhour") === 72 && Math.abs(rev82("Jamhour") - 1317) < 0.01, u82("Jamhour") + "/" + rev82("Jamhour"));
       ck("Jamhour sales keep their 18/19/20 Dec dates", ["2026-12-18","2026-12-19","2026-12-20"].every(d => ev82("Jamhour").some(s => s.date === d)));
       ck("event import: Brumana 79 units $1540", u82("Brumana") === 79 && Math.abs(rev82("Brumana") - 1540) < 0.01, u82("Brumana") + "/" + rev82("Brumana"));
-      ck("event import: The Good Thymes 6 units $119", u82("The Good Thymes") === 6 && Math.abs(rev82("The Good Thymes") - 119) < 0.01, u82("The Good Thymes") + "/" + rev82("The Good Thymes"));
+      ck("event import: The Good Thymes 6 units $101.15 (-15%)", u82("The Good Thymes") === 6 && Math.abs(rev82("The Good Thymes") - 101.15) < 0.01, u82("The Good Thymes") + "/" + rev82("The Good Thymes"));
       const bx82 = state.expenses.filter(x => x.event === "Brumana");
       ck("Brumana food expenses booked ($34, tagged, $ suffix)", bx82.length === 3 && bx82.some(x => x.description === "Food \u2014 cr\u00eape \u2014 Brumana Day 1 ($12)"), bx82.map(x => x.description).join("|"));
       ck("Brumana 2 small-soap gifts", state.gifts.filter(g => /Brumana/.test(g.note || "")).length === 2);
+      {
+        const gt = state.sales.filter(s => s.event === "The Good Thymes");
+        for (const s of gt) await deleteRow("sales", s.id);
+        const hp = homePos(), byR = r => state.products.find(p => p.ref === r).id;
+        for (const l of EVENT_SALES.find(e => e.event === "The Good Thymes").replaces)
+          await addRow("sales", { date: "2026-12-26", pos_id: hp.id, product_id: byR(l.ref), qty: l.qty, price_per_unit: l.price, event: "The Good Thymes" });
+        ck("old full-price Good Thymes = $119 before fix", Math.abs(rev82("The Good Thymes") - 119) < 0.01);
+        await importEventSales();
+        ck("re-import swaps old-price lines for -15% (no doubling)", u82("The Good Thymes") === 6 && Math.abs(rev82("The Good Thymes") - 101.15) < 0.01, u82("The Good Thymes") + "/" + rev82("The Good Thymes"));
+      }
       const n82 = state.sales.length, g82 = state.gifts.length, x82 = state.expenses.length;
       await importEventSales();
       ck("event import is idempotent", state.sales.length === n82 && state.gifts.length === g82 && state.expenses.length === x82);

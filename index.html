@@ -2066,6 +2066,18 @@ function eventDeficits() {
     for (const s of state.sales) if (s.event === ev.event) {
       const k = refOf(s.product_id) + "|" + pk(s.price_per_unit); have[k] = (have[k] || 0) + Number(s.qty);
     }
+    // superseded lines (e.g. re-priced): existing sales matching ev.replaces get deleted on import
+    const stale = [];
+    for (const r of ev.replaces || []) {
+      let left = r.qty;
+      for (const s of state.sales) {
+        if (left <= 0) break;
+        if (s.event === ev.event && refOf(s.product_id) === r.ref && pk(s.price_per_unit) === pk(r.price) && !stale.includes(s)) {
+          stale.push(s); left -= Number(s.qty);
+          const k = r.ref + "|" + pk(r.price); have[k] = (have[k] || 0) - Number(s.qty);
+        }
+      }
+    }
     const sales = [];
     for (const l of ev.lines) {
       const k = l.ref + "|" + pk(l.price);
@@ -2103,7 +2115,7 @@ function eventDeficits() {
       if (eHave[x.desc] > 0) { eHave[x.desc]--; continue; }
       expenses.push(x);
     }
-    if (sales.length || gifts.length || losses.length || expenses.length) out.push({ ev, sales, gifts, losses, expenses });
+    if (sales.length || gifts.length || losses.length || expenses.length || stale.length) out.push({ ev, sales, gifts, losses, expenses, stale });
   }
   return out;
 }
@@ -2119,12 +2131,14 @@ window.importEventSales = async () => {
   const sum = t => t.sales.reduce((a, l) => a + l.qty * l.price, 0);
   const units = t => t.sales.reduce((a, l) => a + l.qty, 0);
   if (!(await niceConfirm("Import the exhibition sales?",
-    todo.map(t => `${t.ev.event}: ${fmtN(units(t))} units · ${usdF.format(sum(t))}${t.gifts.length ? ` + ${t.gifts.reduce((a, g) => a + g.qty, 0)} gifted` : ""}${t.losses.length ? ` + ${t.losses.reduce((a, x) => a + x.qty, 0)} broken/lost` : ""}${(t.expenses || []).length ? ` + expenses $${t.expenses.reduce((a, x) => a + Number(x.usd), 0)}` : ""}`).join(" — ") +
+    todo.map(t => `${t.ev.event}: ${fmtN(units(t))} units · ${usdF.format(sum(t))}${t.gifts.length ? ` + ${t.gifts.reduce((a, g) => a + g.qty, 0)} gifted` : ""}${t.losses.length ? ` + ${t.losses.reduce((a, x) => a + x.qty, 0)} broken/lost` : ""}${(t.expenses || []).length ? ` + expenses $${t.expenses.reduce((a, x) => a + Number(x.usd), 0)}` : ""}${(t.stale || []).length ? ` (replacing ${t.stale.reduce((a, s) => a + Number(s.qty), 0)} old-price units)` : ""}`).join(" — ") +
     ". All from Home (stock deducts), tagged with the event name. Only lines not yet in your books are added.", "Import sales"))) return;
   let hp = homePos();
   if (!hp) hp = await addRow("pos", { name: "Home" });
   if (!hp) return;
   for (const t of todo) {
+    for (const s of t.stale || [])
+      if (!(await deleteRow("sales", s.id))) return;
     for (const g of t.gifts)
       if (!(await addRow("gifts", { date: g.date || t.ev.date, product_id: byRef[g.ref].id, qty: g.qty, note: g.note }))) return;
     for (const x of t.losses)
