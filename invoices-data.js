@@ -1721,8 +1721,6 @@ const RETAIL_USD = {
  "CREMAI75": 23.0,
  "CREMARA100": 23.0,
  "CREMEMONOI200": 30.0,
- "CREMNAT200": 30.0,
- "SAVBARBE75": 17.0,
  "CRENUI100": 50.0,
  "CREPIE75": 23.0,
  "CRFDC200": 30.0,
@@ -1829,8 +1827,6 @@ const NICE_NAMES = {
  "CREMAI75": "Crème · Mains 75ml",
  "CREMARA100": "Crème · Après-Rasage 100ml",
  "CREMEMONOI200": "Crème Corps · Monoï 200ml",
- "CREMNAT200": "Crème Corps · Nature 200ml",
- "SAVBARBE75": "Savon · Après-Rasage 75g",
  "CRENUI100": "Crème · de Nuit 100ml",
  "CREPIE75": "Crème · Pieds 75ml",
  "CRFDC200": "Crème Corps · Fleur de Cerisier 200ml",
@@ -3541,7 +3537,7 @@ const OLD_SALES_MAYJUN = {"sales": [{"date": "2026-04-26", "ref": "SHAMPALOE200H
 // LIVE lanea-lb.com prices (products.json, fetched 2026-11-01), mapped from
 // the English titles to catalog refs. Overrides RETAIL_USD in realignPrices;
 // bundles/custom sets and unmatched titles are excluded on purpose.
-const WEB_USD = {"BAINMOUSSANT500": 30.0, "BAUMLEVRES": 20.0, "CCORPSALOE200": 30.0, "CCORPSMIEL200": 30.0, "CRAMA200": 30.0, "CREJOU100": 50.0, "CREMABRI200": 30.0, "CREMAI75": 23.0, "CREMARA100": 23.0, "CREMEMONOI200": 30.0, "CRENUI100": 50.0, "CREPIE75": 23.0, "CRFDC200": 30.0, "EAUMICELLAIRE": 18.0, "ECOGDM500": 30.0, "ECOGDN500": 30.0, "ECOLCM500": 47.0, "ECOLCN500": 47.0, "ECOSHN500": 30.0, "ECOSLFDC500": 17.0, "GDALOE200H": 20.0, "GDLIMO100": 13.0, "GDLIMOMONOI": 13.0, "GDMONOI200H": 20.0, "GDMONOI30H": 8.0, "GDMONOI500": 33.0, "GDNAT500": 33.0, "GELJAMBES": 23.0, "GELLIMABRI100": 13.0, "GELLIMAMDO100": 13.0, "GELLIMIEL100": 13.0, "GOMMCORPS200": 35.0, "GOMVIS100": 35.0, "LAIDEM250": 23.0, "LAITCORPS500": 50.0, "LAITFDC500": 50.0, "LAITMONOI500": 50.0, "LCALOE200H": 27.0, "LCMONOI200H": 27.0, "LCMONOI30H": 8.0, "LIQ500FLCOT": 20.0, "MASQA-A20": 10.0, "MASQAF20": 10.0, "MASQCE20": 10.0, "MASQHY20": 10.0, "MASQREL20": 10.0, "MASQUEBEAU100": 35.0, "MASQUECH200": 30.0, "MASQUECHM200": 30.0, "SAVAYRUVEDANE": 15.0, "SAVONALOE": 10.0, "SAVONAMAN": 10.0, "SAVONARGAN": 10.0, "SAVONCHEV": 10.0, "SAVONCOQ": 10.0, "SAVONFDCE": 10.0, "SAVONFIG": 10.0, "SAVONFO": 10.0, "SAVONHELAV": 10.0, "SAVONKARI": 10.0, "SAVONLAITNAT": 10.0, "SAVONMIEL": 10.0, "SAVONMONOI": 10.0, "SERUM30": 70.0, "SHAMP500": 33.0, "SHAMPALOE200H": 20.0, "SHAMPMONOI200H": 20.0, "SHAMPMONOI30H": 8.0, "SHAMPMONOI500": 33.0, "SHAMPOSOLIDE": 17.0, "SMONOIH": 15.0, "CREMNAT200": 30.0, "SAVBARBE75": 17.0};
+const WEB_USD = {"BAINMOUSSANT500": 30.0, "BAUMLEVRES": 20.0, "CCORPSALOE200": 30.0, "CCORPSMIEL200": 30.0, "CRAMA200": 30.0, "CREJOU100": 50.0, "CREMABRI200": 30.0, "CREMAI75": 23.0, "CREMARA100": 23.0, "CREMEMONOI200": 30.0, "CRENUI100": 50.0, "CREPIE75": 23.0, "CRFDC200": 30.0, "EAUMICELLAIRE": 18.0, "ECOGDM500": 30.0, "ECOGDN500": 30.0, "ECOLCM500": 47.0, "ECOLCN500": 47.0, "ECOSHN500": 30.0, "ECOSLFDC500": 17.0, "GDALOE200H": 20.0, "GDLIMO100": 13.0, "GDLIMOMONOI": 13.0, "GDMONOI200H": 20.0, "GDMONOI30H": 8.0, "GDMONOI500": 33.0, "GDNAT500": 33.0, "GELJAMBES": 23.0, "GELLIMABRI100": 13.0, "GELLIMAMDO100": 13.0, "GELLIMIEL100": 13.0, "GOMMCORPS200": 35.0, "GOMVIS100": 35.0, "LAIDEM250": 23.0, "LAITCORPS500": 50.0, "LAITFDC500": 50.0, "LAITMONOI500": 50.0, "LCALOE200H": 27.0, "LCMONOI200H": 27.0, "LCMONOI30H": 8.0, "LIQ500FLCOT": 20.0, "MASQA-A20": 10.0, "MASQAF20": 10.0, "MASQCE20": 10.0, "MASQHY20": 10.0, "MASQREL20": 10.0, "MASQUEBEAU100": 35.0, "MASQUECH200": 30.0, "MASQUECHM200": 30.0, "SAVAYRUVEDANE": 15.0, "SAVONALOE": 10.0, "SAVONAMAN": 10.0, "SAVONARGAN": 10.0, "SAVONCHEV": 10.0, "SAVONCOQ": 10.0, "SAVONFDCE": 10.0, "SAVONFIG": 10.0, "SAVONFO": 10.0, "SAVONHELAV": 10.0, "SAVONKARI": 10.0, "SAVONLAITNAT": 10.0, "SAVONMIEL": 10.0, "SAVONMONOI": 10.0, "SERUM30": 70.0, "SHAMP500": 33.0, "SHAMPALOE200H": 20.0, "SHAMPMONOI200H": 20.0, "SHAMPMONOI30H": 8.0, "SHAMPMONOI500": 33.0, "SHAMPOSOLIDE": 17.0, "SMONOIH": 15.0};
 
 // Handwritten invoices 31-37 (24-26 Oct 2026, user photos): consignment
 // placements Home -> two NEW resellers at -15% prices. Rosy $368.90,
@@ -3745,9 +3741,9 @@ const EVENT_SALES = [
     { date: "2026-12-20", ref: "SAVRIMONOI", qty: 4, price: 3 },
   ] },
   /* Backyard (7 notebook pages, 10-16 Dec 2026, confirmed 2026-12-28; each line
-     carries its own date). Booked: 114 units / $1866. 34 small soaps split
-     Aloe/Monoi. Creme Corps Nature + Savon apres-rasage are NEW products (not in
-     the invoices) - created by the import. Paul cash note ignored per user. */
+     carries its own date). Booked: 112 units / $1814. 34 small soaps split
+     Aloe/Monoi. NOT booked (user: no new products in the app): 15/12 Creme Corps
+     Nature $35 + Savon de rasage $17. Paul cash note ignored per user. */
   { event: "Backyard", date: "2026-12-10", lines: [
     // Day 1 — 10/12
     { date: "2026-12-10", ref: "MASQHY20", qty: 1, price: 11 },
@@ -3824,8 +3820,6 @@ const EVENT_SALES = [
     { date: "2026-12-14", ref: "SAVRIMONOI", qty: 4, price: 3 },
     // Day 6 — 15/12 ('Crème Nature 35' + 'savon après rasage 17' NOT booked)
     { date: "2026-12-15", ref: "MASQAF20", qty: 1, price: 11 },
-    { date: "2026-12-15", ref: "CREMNAT200", qty: 1, price: 35 },
-    { date: "2026-12-15", ref: "SAVBARBE75", qty: 1, price: 17 },
     { date: "2026-12-15", ref: "SAVONCOQ", qty: 1, price: 11 },
     { date: "2026-12-15", ref: "SAVONMIEL", qty: 1, price: 11 },
     { date: "2026-12-15", ref: "SAVONCOQ", qty: 1, price: 11 },
@@ -3858,13 +3852,16 @@ const EVENT_SALES = [
      500 (50 + 60), "Hydraness" = gel douche Monoi 200 $22. Food: crepe 12 + 20 + 2.
      DEFAULTS (not specified): unnamed masks = Hydratant, unnamed savons ronds =
      Nature, unnamed cremes corps = Monoi, Day 3 lait = Monoi 500, small soaps split
-     Aloe/Monoi. HELD, NOT booked: Day 1 "Gel ... 26", Day 1 "Creme Corps Pied",
-     Day 3 "Soin de ...", Day 4 "Savon rasage" (no such product), Day 6 "Pel...". */
+     Aloe/Monoi. Day 1 "Gel ... 26" = Gel Jambes Legeres; "Creme Corps Pied" = a
+     creme corps, not pieds (scent unknown -> Monoi). Day 6 "Pel..." removed.
+     HELD, NOT booked: Day 3 "Soin de ...", Day 4 "Savon rasage" (no such product). */
   { event: "Brumana", date: "2026-12-26", lines: [
     // Day 1
     { ref: "SAVRIALOE", qty: 1, price: 3 },
     { ref: "SAVRIMONOI", qty: 1, price: 3 },
     { ref: "MASQUECHM200", qty: 1, price: 33 },
+    { ref: "GELJAMBES", qty: 1, price: 26 },
+    { ref: "CREMEMONOI200", qty: 1, price: 35 },
     { ref: "CREMEMONOI200", qty: 1, price: 35 },
     { ref: "SAVAYRUVEDANE", qty: 1, price: 17 },
     { ref: "SAVONMIEL", qty: 1, price: 11 },
@@ -3930,10 +3927,3 @@ const EVENT_SALES = [
     { desc: "Food — Brumana Day 2 (Peter)", usd: 2, cat: "Exhibitions" },
   ] },
 ];
-
-/* products sold at events that are not in any supplier invoice yet - the event
-   import creates them (ref + name). Cost unknown until a purchase is added. */
-const EVENT_NEW_PRODUCTS = {
-  CREMNAT200: { name: "Crème corps Nature au lait d'ânesse 200 ml" },
-  SAVBARBE75: { name: "Savon après-rasage (à barbe) au lait d'ânesse 75 g" },
-};
