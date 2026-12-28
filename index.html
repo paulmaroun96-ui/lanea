@@ -2053,7 +2053,17 @@ function eventDeficits() {
       const used = Math.min(lHave[k] || 0, x.qty); lHave[k] = (lHave[k] || 0) - used;
       if (x.qty - used > 0) losses.push({ ref: x.ref, qty: x.qty - used, reason: x.reason, date: x.date });
     }
-    if (sales.length || gifts.length || losses.length) out.push({ ev, sales, gifts, losses });
+    // expenses (amount in $, booked in EUR with the usual " ($X)" suffix): match on event + description
+    const eHave = {};
+    for (const x of state.expenses || []) if (x.event === ev.event) {
+      const k = String(x.description || "").replace(/ \(\$[0-9.]+\)$/, ""); eHave[k] = (eHave[k] || 0) + 1;
+    }
+    const expenses = [];
+    for (const x of ev.expenses || []) {
+      if (eHave[x.desc] > 0) { eHave[x.desc]--; continue; }
+      expenses.push(x);
+    }
+    if (sales.length || gifts.length || losses.length || expenses.length) out.push({ ev, sales, gifts, losses, expenses });
   }
   return out;
 }
@@ -2069,7 +2079,7 @@ window.importEventSales = async () => {
   const sum = t => t.sales.reduce((a, l) => a + l.qty * l.price, 0);
   const units = t => t.sales.reduce((a, l) => a + l.qty, 0);
   if (!(await niceConfirm("Import the exhibition sales?",
-    todo.map(t => `${t.ev.event}: ${fmtN(units(t))} units · ${usdF.format(sum(t))}${t.gifts.length ? ` + ${t.gifts.reduce((a, g) => a + g.qty, 0)} gifted` : ""}${t.losses.length ? ` + ${t.losses.reduce((a, x) => a + x.qty, 0)} broken/lost` : ""}`).join(" — ") +
+    todo.map(t => `${t.ev.event}: ${fmtN(units(t))} units · ${usdF.format(sum(t))}${t.gifts.length ? ` + ${t.gifts.reduce((a, g) => a + g.qty, 0)} gifted` : ""}${t.losses.length ? ` + ${t.losses.reduce((a, x) => a + x.qty, 0)} broken/lost` : ""}${(t.expenses || []).length ? ` + expenses $${t.expenses.reduce((a, x) => a + Number(x.usd), 0)}` : ""}`).join(" — ") +
     ". All from Home (stock deducts), tagged with the event name. Only lines not yet in your books are added.", "Import sales"))) return;
   let hp = homePos();
   if (!hp) hp = await addRow("pos", { name: "Home" });
@@ -2080,7 +2090,10 @@ window.importEventSales = async () => {
     for (const x of t.losses)
       if (!(await addRow("losses", { date: x.date || t.ev.date, product_id: byRef[x.ref].id, qty: x.qty, reason: x.reason }))) return;
     for (const l of t.sales)
-      if (!(await addRow("sales", { date: l.date || t.ev.date, pos_id: hp.id, product_id: byRef[l.ref].id, qty: l.qty, price_per_unit: l.price, event: t.ev.event }))) return;
+      if (!(await addRow("sales", { date: l.date || t.ev.date, pos_id: hp.id, product_id: byRef[l.ref].id, qty: l.qty, price_per_unit: l.price, event: t.ev.event }))) return;    for (const x of t.expenses || []) {
+      const cv = expToEUR(Number(x.usd), "USD");
+      if (!(await addRow("expenses", { date: x.date || t.ev.date, description: x.desc + cv.suffix, category: x.cat || "Exhibitions", amount: cv.amount, event: t.ev.event }))) return;
+    }
   }
   toast(`Event sales imported ✓ — ${todo.map(t => `${t.ev.event} +${usdF.format(sum(t))}`).join(" · ")}`);
   render();

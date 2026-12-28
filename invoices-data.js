@@ -3676,11 +3676,73 @@ const EVENT_SALES = [
     { ref: "MASQHY20", qty: 1, price: 11 },
     { ref: "SAVRIALOE", qty: 1, price: 3 },
     { ref: "SAVRIMONOI", qty: 2, price: 3 },
+  ] },  /* Jamhour (3 notebook pages + 2 continuation pages, real dates 18-20 Dec 2026,
+     each line carries its own date). Day 1 = 213, Day 2 = 490, Day 3 = 614 →
+     $1,317. Small soaps (24) split half/half Aloe/Monoï. Best-guess readings
+     flagged to the user 2026-12-28: "33" lines = masque capillaire; Day 2
+     "Savon de R… 15" = SMONOIH; unnamed masks; "Hydraness 100%" 17 = SMONOIH;
+     Day 3 bracket "101" vs 37+60+11 = 108 booked at list. Crossed hand cream
+     (26-17-9 swap) not booked; page-3 cash box and wish list not booked. */
+  { event: "Jamhour", date: "2026-12-18", lines: [
+    // Day 1 — 18/12
+    { date: "2026-12-18", ref: "LAIDEM250", qty: 1, price: 25 },
+    { date: "2026-12-18", ref: "CRFDC200", qty: 1, price: 35 },
+    { date: "2026-12-18", ref: "LAITMONOI500", qty: 1, price: 60 },
+    { date: "2026-12-18", ref: "SPRAYALUN100", qty: 1, price: 25 },
+    { date: "2026-12-18", ref: "MASQCE20", qty: 1, price: 11 },
+    { date: "2026-12-18", ref: "MASQUECH200", qty: 1, price: 33 },
+    { date: "2026-12-18", ref: "SAVRIALOE", qty: 4, price: 3 },
+    { date: "2026-12-18", ref: "SAVRIMONOI", qty: 4, price: 3 },
+    // Day 2 — 19/12
+    { date: "2026-12-19", ref: "SAVONHELAV", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "SAVONFO", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "MASQUECH200", qty: 1, price: 33 },
+    { date: "2026-12-19", ref: "SAVONMIEL", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "MASQCE20", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "CREMAI75", qty: 1, price: 26 },
+    { date: "2026-12-19", ref: "LAITMONOI500", qty: 1, price: 60 },
+    { date: "2026-12-19", ref: "SPRAYALUN100", qty: 1, price: 26 },
+    { date: "2026-12-19", ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { date: "2026-12-19", ref: "CRENUI100", qty: 1, price: 55 },
+    { date: "2026-12-19", ref: "GOMVIS100", qty: 1, price: 40 },
+    { date: "2026-12-19", ref: "SAVONCOQ", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "CREMAI75", qty: 1, price: 26 },
+    { date: "2026-12-19", ref: "CREPIE75", qty: 1, price: 26 },
+    { date: "2026-12-19", ref: "SMONOIH", qty: 1, price: 15 },
+    { date: "2026-12-19", ref: "MASQA-A20", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "MASQCE20", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "MASQAF20", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "LIQ500FVERCIT", qty: 1, price: 23 },
+    { date: "2026-12-19", ref: "SAVONLAITNAT", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "MASQHY20", qty: 1, price: 11 },
+    { date: "2026-12-19", ref: "SAVRIALOE", qty: 4, price: 3 },
+    { date: "2026-12-19", ref: "SAVRIMONOI", qty: 4, price: 3 },
+    // Day 3 — 20/12
+    { date: "2026-12-20", ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { date: "2026-12-20", ref: "MASQHY20", qty: 1, price: 11 },
+    { date: "2026-12-20", ref: "SMONOIH", qty: 1, price: 17 },
+    { date: "2026-12-20", ref: "SHAMPMONOI500", qty: 1, price: 37 },
+    { date: "2026-12-20", ref: "LAITMONOI500", qty: 1, price: 60 },
+    { date: "2026-12-20", ref: "MASQHY20", qty: 1, price: 11 },
+    { date: "2026-12-20", ref: "CRENUI100", qty: 1, price: 55 },
+    { date: "2026-12-20", ref: "CMAINSALOE75", qty: 2, price: 26 },
+    { date: "2026-12-20", ref: "CREPIE75", qty: 1, price: 23 },
+    { date: "2026-12-20", ref: "GELJAMBES", qty: 1, price: 23 },
+    { date: "2026-12-20", ref: "GDMONOI500", qty: 1, price: 37 },
+    { date: "2026-12-20", ref: "MASQAF20", qty: 2, price: 11 },
+    { date: "2026-12-20", ref: "CREMAI75", qty: 1, price: 26 },
+    { date: "2026-12-20", ref: "LAITMONOI500", qty: 1, price: 60 },
+    { date: "2026-12-20", ref: "SAVONAMAN", qty: 1, price: 11 },
+    { date: "2026-12-20", ref: "SAVONFO", qty: 1, price: 11 },
+    { date: "2026-12-20", ref: "CREJOU100", qty: 1, price: 55 },
+    { date: "2026-12-20", ref: "EAUMICELLAIRE", qty: 1, price: 20 },
+    { date: "2026-12-20", ref: "MASQUECHM200", qty: 1, price: 33 },
+    { date: "2026-12-20", ref: "SAVRIALOE", qty: 4, price: 3 },
+    { date: "2026-12-20", ref: "SAVRIMONOI", qty: 4, price: 3 },
   ] },
   /* Backyard (7 notebook pages, 10-16 Dec 2026, confirmed 2026-12-28; each line
-     carries its own date). Booked: 107 units / $1708. 31 small soaps split
-     half/half Aloe/Monoi. HELD until the user answers: Day 3 coffret 35+11 and
-     'Paul -10', Day 4 lait corporel 60, Day 6 creme nature 35 + savon apres
+     carries its own date). Booked: 109 units / $1754. 31 small soaps split
+     half/half Aloe/Monoi. HELD until the user answers: Day 4 lait corporel 60, Day 6 creme nature 35 + savon apres
      rasage 17, 'savons Nivi', Paul cash note. */
   { event: "Backyard", date: "2026-12-10", lines: [
     // Day 1 — 10/12
@@ -3693,7 +3755,9 @@ const EVENT_SALES = [
     { date: "2026-12-11", ref: "CREMAI75", qty: 1, price: 26 },
     { date: "2026-12-11", ref: "SAVONFIG", qty: 1, price: 11 },
     { date: "2026-12-11", ref: "BAUMLEVRES", qty: 1, price: 23 },
-    // Day 3 — 12/12 (coffret 35+11 and 'Paul -10' NOT booked, waiting for the user)
+    // Day 3 — 12/12 ("coffret 35+11" = crème corps + savon rond Monoï per user; the masque hydratant at 10 is the 'Paul' line)
+    { date: "2026-12-12", ref: "CREMEMONOI200", qty: 1, price: 35 },
+    { date: "2026-12-12", ref: "SAVONMONOI", qty: 1, price: 11 },
     { date: "2026-12-12", ref: "CRFDC200", qty: 1, price: 35 },
     { date: "2026-12-12", ref: "CCORPSALOE200", qty: 1, price: 35 },
     { date: "2026-12-12", ref: "CREMARA100", qty: 1, price: 26 },
@@ -3774,5 +3838,86 @@ const EVENT_SALES = [
     { date: "2026-12-13", ref: "SAVONMIEL", qty: 1, note: "Cadeau — Backyard" },
   ], losses: [
     { date: "2026-12-10", ref: "GELLIMFLEUR100", qty: 1, reason: "Broken (cassé) — Backyard" },
+  ] },
+  /* Brumana (5 notebook pages: Day 1, 2, 3, 4, 6 - no Day 5 page; user
+     corrections 2026-12-28). Real dates unknown -> all dated 2026-12-26 like the
+     other undated events. Event prices (list +~10%) where none written.
+     User-confirmed: Day 1 "33" = masque capillaire Monoi; "Savon Shampooing" 20 =
+     shampooing solide; crossed "ADF443K soap" = small soap GIFT; "Masque Baume" x2
+     = 2 masques tissu + 2 baumes; Day 3 = 5 small soaps sold + 1 mini gift; Day 4
+     "The" = Figue; Day 6: shampoo Monoi 37 = 500ml, 2 tissu masks 22, 2 laits Monoi
+     500 (50 + 60), "Hydraness" = gel douche Monoi 200 $22. Food: crepe 12 + 20 + 2.
+     DEFAULTS (not specified): unnamed masks = Hydratant, unnamed savons ronds =
+     Nature, unnamed cremes corps = Monoi, Day 3 lait = Monoi 500, small soaps split
+     Aloe/Monoi. HELD, NOT booked: Day 1 "Gel ... 26", Day 1 "Creme Corps Pied",
+     Day 3 "Soin de ...", Day 4 "Savon rasage" (no such product), Day 6 "Pel...". */
+  { event: "Brumana", date: "2026-12-26", lines: [
+    // Day 1
+    { ref: "SAVRIALOE", qty: 1, price: 3 },
+    { ref: "SAVRIMONOI", qty: 1, price: 3 },
+    { ref: "MASQUECHM200", qty: 1, price: 33 },
+    { ref: "CREMEMONOI200", qty: 1, price: 35 },
+    { ref: "SAVAYRUVEDANE", qty: 1, price: 17 },
+    { ref: "SAVONMIEL", qty: 1, price: 11 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "SHAMPOSOLIDE", qty: 1, price: 20 },
+    { ref: "CREMAI75", qty: 1, price: 26 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "CREJOU100", qty: 1, price: 55 },
+    { ref: "CRENUI100", qty: 1, price: 55 },
+    { ref: "MASQHY20", qty: 2, price: 11 },
+    { ref: "BAUMLEVRES", qty: 2, price: 23 },
+    // Day 2
+    { ref: "GELJAMBES", qty: 1, price: 26 },
+    { ref: "SAVONANE", qty: 1, price: 13 },
+    { ref: "CREMEMONOI200", qty: 1, price: 35 },
+    { ref: "CREMAI75", qty: 1, price: 26 },
+    { ref: "SAVRIALOE", qty: 2, price: 3 },
+    { ref: "SAVRIMONOI", qty: 1, price: 3 },
+    // Day 3
+    { ref: "CRFDC200", qty: 2, price: 35 },
+    { ref: "CREMARA100", qty: 2, price: 26 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "SAVRIALOE", qty: 3, price: 3 },
+    { ref: "SAVRIMONOI", qty: 2, price: 3 },
+    { ref: "CREMAI75", qty: 2, price: 26 },
+    { ref: "MASQHY20", qty: 2, price: 11 },
+    { ref: "SAVAYRUVEDANE", qty: 1, price: 17 },
+    { ref: "LAITMONOI500", qty: 1, price: 60 },
+    // Day 4
+    { ref: "SAVRIALOE", qty: 3, price: 3 },
+    { ref: "SAVRIMONOI", qty: 2, price: 3 },
+    { ref: "SAVONLAITNAT", qty: 5, price: 11 },
+    { ref: "SAVONANE", qty: 1, price: 13 },
+    { ref: "SAVONFIG", qty: 1, price: 11 },
+    { ref: "GELJAMBES", qty: 1, price: 26 },
+    { ref: "CREMEMONOI200", qty: 3, price: 35 },
+    { ref: "BAUMLEVRES", qty: 1, price: 23 },
+    // Day 6
+    { ref: "SHAMPMONOI500", qty: 1, price: 37 },
+    { ref: "MASQHY20", qty: 2, price: 11 },
+    { ref: "CREJOU100", qty: 1, price: 55 },
+    { ref: "MASQA-A20", qty: 1, price: 11 },
+    { ref: "GELJAMBES", qty: 1, price: 26 },
+    { ref: "LAITMONOI500", qty: 1, price: 50 },
+    { ref: "SAVRIMONOI", qty: 1, price: 3 },
+    { ref: "LAITMONOI500", qty: 1, price: 60 },
+    { ref: "GDMONOI200H", qty: 1, price: 22 },
+    { ref: "SAVONALOE", qty: 1, price: 11 },
+    { ref: "SAVONFIG", qty: 1, price: 11 },
+    { ref: "SAVONCOQ", qty: 1, price: 11 },
+    { ref: "SAVONMIEL", qty: 2, price: 11 },
+    { ref: "GELLIMAMDO100", qty: 1, price: 15 },
+    { ref: "GELLIMABRI100", qty: 1, price: 15 },
+    { ref: "MASQHY20", qty: 1, price: 11 },
+    { ref: "MASQCE20", qty: 1, price: 11 },
+    { ref: "EAUMICELLAIRE", qty: 1, price: 20 },
+  ], gifts: [
+    { ref: "SAVRIALOE", qty: 1, note: "Cadeau — Brumana Day 1" },
+    { ref: "SAVRIMONOI", qty: 1, note: "Cadeau — Brumana Day 3" },
+  ], expenses: [
+    { desc: "Food — crêpe — Brumana Day 1", usd: 12, cat: "Exhibitions" },
+    { desc: "Food — Brumana Day 2", usd: 20, cat: "Exhibitions" },
+    { desc: "Food — Brumana Day 2 (Peter)", usd: 2, cat: "Exhibitions" },
   ] },
 ];
