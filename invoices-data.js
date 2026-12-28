@@ -4160,6 +4160,9 @@ const EVENT_SALES = [
      "Savon de R… 15" = SMONOIH; unnamed masks; "Hydraness 100%" 17 = SMONOIH;
      Day 3 bracket "101" vs 37+60+11 = 108 booked at list. Crossed hand cream
      (26-17-9 swap) not booked; page-3 cash box and wish list not booked. */
+  /* PENDING new products (user 2026-12-28, not in the catalog yet - add these
+     lines once the products exist): 19/12 Savon de Rasage 1 x $15;
+     20/12 Hydr'aness Savon Nature 1 x $17. */
   { event: "Jamhour", date: "2026-12-18", lines: [
     // Day 1 — 18/12
     { date: "2026-12-18", ref: "LAIDEM250", qty: 1, price: 25 },
@@ -4185,7 +4188,6 @@ const EVENT_SALES = [
     { date: "2026-12-19", ref: "SAVONCOQ", qty: 1, price: 11 },
     { date: "2026-12-19", ref: "CREMAI75", qty: 1, price: 26 },
     { date: "2026-12-19", ref: "CREPIE75", qty: 1, price: 26 },
-    { date: "2026-12-19", ref: "SMONOIH", qty: 1, price: 15 },
     { date: "2026-12-19", ref: "MASQA-A20", qty: 1, price: 11 },
     { date: "2026-12-19", ref: "MASQCE20", qty: 1, price: 11 },
     { date: "2026-12-19", ref: "MASQAF20", qty: 1, price: 11 },
@@ -4197,7 +4199,6 @@ const EVENT_SALES = [
     // Day 3 — 20/12
     { date: "2026-12-20", ref: "CMAINSALOE75", qty: 1, price: 26 },
     { date: "2026-12-20", ref: "MASQHY20", qty: 1, price: 11 },
-    { date: "2026-12-20", ref: "SMONOIH", qty: 1, price: 17 },
     { date: "2026-12-20", ref: "SHAMPMONOI500", qty: 1, price: 37 },
     { date: "2026-12-20", ref: "LAITMONOI500", qty: 1, price: 60 },
     { date: "2026-12-20", ref: "MASQHY20", qty: 1, price: 11 },

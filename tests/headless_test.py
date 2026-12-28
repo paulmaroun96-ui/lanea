@@ -1118,7 +1118,7 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
       ck("Backyard sales keep their own day dates", new Set(ev82("Backyard").map(s => s.date)).size === 7);
       ck("Backyard broken gel douche logged as a loss", (state.losses || []).some(x => /Backyard/.test(x.reason || "") && (prodById(x.product_id) || {}).ref === "GELLIMFLEUR100"));
       ck("Backyard gift dated 13/12", state.gifts.some(g => g.note === "Cadeau \u2014 Backyard" && g.date === "2026-12-13"));
-      ck("event import: Jamhour 72 units $1317", u82("Jamhour") === 72 && Math.abs(rev82("Jamhour") - 1317) < 0.01, u82("Jamhour") + "/" + rev82("Jamhour"));
+      ck("event import: Jamhour 70 units $1285", u82("Jamhour") === 70 && Math.abs(rev82("Jamhour") - 1285) < 0.01, u82("Jamhour") + "/" + rev82("Jamhour"));
       ck("Jamhour sales keep their 18/19/20 Dec dates", ["2026-12-18","2026-12-19","2026-12-20"].every(d => ev82("Jamhour").some(s => s.date === d)));
       ck("event import: Brumana 78 units $1523", u82("Brumana") === 78 && Math.abs(rev82("Brumana") - 1523) < 0.01, u82("Brumana") + "/" + rev82("Brumana"));
       const bx82 = state.expenses.filter(x => x.event === "Brumana");
