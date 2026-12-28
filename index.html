@@ -2030,19 +2030,30 @@ function eventDeficits() {
     for (const l of ev.lines) {
       const k = l.ref + "|" + pk(l.price);
       const used = Math.min(have[k] || 0, l.qty); have[k] = (have[k] || 0) - used;
-      if (l.qty - used > 0) sales.push({ ref: l.ref, qty: l.qty - used, price: l.price });
+      if (l.qty - used > 0) sales.push({ ref: l.ref, qty: l.qty - used, price: l.price, date: l.date });
     }
+    // gifts and losses match on their own date (or the event date) + product + note/reason
     const gHave = {};
-    for (const g of state.gifts) if (g.date === ev.date) {
-      const k = refOf(g.product_id) + "|" + (g.note || ""); gHave[k] = (gHave[k] || 0) + Number(g.qty);
+    for (const g of state.gifts) {
+      const k = g.date + "|" + refOf(g.product_id) + "|" + (g.note || ""); gHave[k] = (gHave[k] || 0) + Number(g.qty);
     }
     const gifts = [];
     for (const g of ev.gifts || []) {
-      const k = g.ref + "|" + (g.note || "");
+      const k = (g.date || ev.date) + "|" + g.ref + "|" + (g.note || "");
       const used = Math.min(gHave[k] || 0, g.qty); gHave[k] = (gHave[k] || 0) - used;
-      if (g.qty - used > 0) gifts.push({ ref: g.ref, qty: g.qty - used, note: g.note });
+      if (g.qty - used > 0) gifts.push({ ref: g.ref, qty: g.qty - used, note: g.note, date: g.date });
     }
-    if (sales.length || gifts.length) out.push({ ev, sales, gifts });
+    const lHave = {};
+    for (const x of state.losses || []) if (!x.deleted) {
+      const k = x.date + "|" + refOf(x.product_id) + "|" + (x.reason || ""); lHave[k] = (lHave[k] || 0) + Number(x.qty);
+    }
+    const losses = [];
+    for (const x of ev.losses || []) {
+      const k = (x.date || ev.date) + "|" + x.ref + "|" + (x.reason || "");
+      const used = Math.min(lHave[k] || 0, x.qty); lHave[k] = (lHave[k] || 0) - used;
+      if (x.qty - used > 0) losses.push({ ref: x.ref, qty: x.qty - used, reason: x.reason, date: x.date });
+    }
+    if (sales.length || gifts.length || losses.length) out.push({ ev, sales, gifts, losses });
   }
   return out;
 }
@@ -2053,21 +2064,23 @@ window.importEventSales = async () => {
   if (!todo.length) { toast("These event sales are already imported ✓"); return; }
   const byRef = {};
   for (const p of state.products) if (p.ref) byRef[p.ref] = p;
-  const missing = [...new Set(todo.flatMap(t => [...t.sales, ...t.gifts].map(l => l.ref)).filter(r => !byRef[r]))];
+  const missing = [...new Set(todo.flatMap(t => [...t.sales, ...t.gifts, ...t.losses].map(l => l.ref)).filter(r => !byRef[r]))];
   if (missing.length) { alert("Unknown products: " + missing.join(", ")); return; }
   const sum = t => t.sales.reduce((a, l) => a + l.qty * l.price, 0);
   const units = t => t.sales.reduce((a, l) => a + l.qty, 0);
   if (!(await niceConfirm("Import the exhibition sales?",
-    todo.map(t => `${t.ev.event}: ${fmtN(units(t))} units · ${usdF.format(sum(t))}${t.gifts.length ? ` + ${t.gifts.reduce((a, g) => a + g.qty, 0)} gifted` : ""}`).join(" — ") +
+    todo.map(t => `${t.ev.event}: ${fmtN(units(t))} units · ${usdF.format(sum(t))}${t.gifts.length ? ` + ${t.gifts.reduce((a, g) => a + g.qty, 0)} gifted` : ""}${t.losses.length ? ` + ${t.losses.reduce((a, x) => a + x.qty, 0)} broken/lost` : ""}`).join(" — ") +
     ". All from Home (stock deducts), tagged with the event name. Only lines not yet in your books are added.", "Import sales"))) return;
   let hp = homePos();
   if (!hp) hp = await addRow("pos", { name: "Home" });
   if (!hp) return;
   for (const t of todo) {
     for (const g of t.gifts)
-      if (!(await addRow("gifts", { date: t.ev.date, product_id: byRef[g.ref].id, qty: g.qty, note: g.note }))) return;
+      if (!(await addRow("gifts", { date: g.date || t.ev.date, product_id: byRef[g.ref].id, qty: g.qty, note: g.note }))) return;
+    for (const x of t.losses)
+      if (!(await addRow("losses", { date: x.date || t.ev.date, product_id: byRef[x.ref].id, qty: x.qty, reason: x.reason }))) return;
     for (const l of t.sales)
-      if (!(await addRow("sales", { date: t.ev.date, pos_id: hp.id, product_id: byRef[l.ref].id, qty: l.qty, price_per_unit: l.price, event: t.ev.event }))) return;
+      if (!(await addRow("sales", { date: l.date || t.ev.date, pos_id: hp.id, product_id: byRef[l.ref].id, qty: l.qty, price_per_unit: l.price, event: t.ev.event }))) return;
   }
   toast(`Event sales imported ✓ — ${todo.map(t => `${t.ev.event} +${usdF.format(sum(t))}`).join(" · ")}`);
   render();
