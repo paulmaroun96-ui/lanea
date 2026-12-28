@@ -3556,7 +3556,7 @@ const EVENT_SALES = [
     { ref: "CRENUI100", qty: 1, price: 55 },
     { ref: "SAVAYRUVEDANE", qty: 1, price: 17 },
     { ref: "SAVONFIG", qty: 1, price: 11 },
-    { ref: "SAVONCOQ", qty: 1, price: 11 },
+    { ref: "SAVONCOQ", qty: 2, price: 11 },
     { ref: "SAVONHELAV", qty: 1, price: 11 },
   ] },
   { event: "SSCC", date: "2026-12-26", lines: [
@@ -3647,5 +3647,34 @@ const EVENT_SALES = [
     { ref: "CREMAI75", qty: 2, price: 26 },
     { ref: "SAVONCOQ", qty: 1, price: 11 },
     { ref: "MASQREL20", qty: 1, price: 11 },
+  ] },
+  /* Yarziyyat (user 2026-12-28): notebook "Day 2 Yarziyyat" = 148 exactly
+     (savon âne nature = SAVONANE 13, lait = Monoï 60) + products from the user's
+     photos, all confirmed sold, at December event prices (list +~10%, as at the
+     other events). Savon rond Monoï $11 per user. Photo 6 masks (2 Coup d'Éclat
+     + 2 Anti-Âge) counted IN ADDITION to the 4 masks of photo 4; the 2 small
+     soaps of photo 4 read as 1 Aloe + 1 Monoï. Other notebook totals (Day 4 231,
+     Day 7 353 / 565, Pool Day 3 550+650, right column) NOT booked - no products. */
+  { event: "Yarziyyat", date: "2026-12-26", lines: [
+    // Day 2 notebook
+    { ref: "CREPIE75", qty: 1, price: 26 },
+    { ref: "LIQ500FLCOT", qty: 1, price: 23 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "SAVONANE", qty: 1, price: 13 },
+    { ref: "LAITMONOI500", qty: 1, price: 60 },
+    // photos
+    { ref: "SAVONMONOI", qty: 1, price: 11 },
+    { ref: "CREMAI75", qty: 2, price: 26 },
+    { ref: "BAUMLEVRES", qty: 1, price: 23 },
+    { ref: "SERUM30", qty: 1, price: 75 },
+    { ref: "CREJOU100", qty: 1, price: 55 },
+    { ref: "LAITFDC500", qty: 1, price: 60 },
+    { ref: "SPRAYALUN100", qty: 1, price: 26 },
+    { ref: "MASQA-A20", qty: 3, price: 11 },
+    { ref: "MASQCE20", qty: 3, price: 11 },
+    { ref: "MASQREL20", qty: 1, price: 11 },
+    { ref: "MASQHY20", qty: 1, price: 11 },
+    { ref: "SAVRIALOE", qty: 1, price: 3 },
+    { ref: "SAVRIMONOI", qty: 2, price: 3 },
   ] },
 ];

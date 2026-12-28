@@ -2013,30 +2013,63 @@ async function eventsColumnReady() {
   }
   return true;
 }
+/* what is still missing from EVENT_SALES in the books: per event, sales by
+   product x price and gifts by product x note (so adding a line later - e.g.
+   one more Coquelicot - only books that line, never doubles the rest) */
+function eventDeficits() {
+  if (typeof EVENT_SALES === "undefined") return [];
+  const refOf = pid => (prodById(pid) || {}).ref;
+  const pk = x => Number(x).toFixed(4);
+  const out = [];
+  for (const ev of EVENT_SALES) {
+    const have = {};
+    for (const s of state.sales) if (s.event === ev.event) {
+      const k = refOf(s.product_id) + "|" + pk(s.price_per_unit); have[k] = (have[k] || 0) + Number(s.qty);
+    }
+    const sales = [];
+    for (const l of ev.lines) {
+      const k = l.ref + "|" + pk(l.price);
+      const used = Math.min(have[k] || 0, l.qty); have[k] = (have[k] || 0) - used;
+      if (l.qty - used > 0) sales.push({ ref: l.ref, qty: l.qty - used, price: l.price });
+    }
+    const gHave = {};
+    for (const g of state.gifts) if (g.date === ev.date) {
+      const k = refOf(g.product_id) + "|" + (g.note || ""); gHave[k] = (gHave[k] || 0) + Number(g.qty);
+    }
+    const gifts = [];
+    for (const g of ev.gifts || []) {
+      const k = g.ref + "|" + (g.note || "");
+      const used = Math.min(gHave[k] || 0, g.qty); gHave[k] = (gHave[k] || 0) - used;
+      if (g.qty - used > 0) gifts.push({ ref: g.ref, qty: g.qty - used, note: g.note });
+    }
+    if (sales.length || gifts.length) out.push({ ev, sales, gifts });
+  }
+  return out;
+}
 window.importEventSales = async () => {
   if (typeof EVENT_SALES === "undefined") { alert("Event data not loaded — reload the page."); return; }
   if (!(await eventsColumnReady())) return;
-  const todo = EVENT_SALES.filter(ev => !state.sales.some(s => s.event === ev.event));
+  const todo = eventDeficits();
   if (!todo.length) { toast("These event sales are already imported ✓"); return; }
   const byRef = {};
   for (const p of state.products) if (p.ref) byRef[p.ref] = p;
-  const missing = [...new Set(todo.flatMap(ev => [...ev.lines, ...(ev.gifts || [])].map(l => l.ref)).filter(r => !byRef[r]))];
+  const missing = [...new Set(todo.flatMap(t => [...t.sales, ...t.gifts].map(l => l.ref)).filter(r => !byRef[r]))];
   if (missing.length) { alert("Unknown products: " + missing.join(", ")); return; }
-  const sum = ev => ev.lines.reduce((a, l) => a + l.qty * l.price, 0);
-  const units = ev => ev.lines.reduce((a, l) => a + l.qty, 0);
+  const sum = t => t.sales.reduce((a, l) => a + l.qty * l.price, 0);
+  const units = t => t.sales.reduce((a, l) => a + l.qty, 0);
   if (!(await niceConfirm("Import the exhibition sales?",
-    todo.map(ev => `${ev.event}: ${fmtN(units(ev))} units · ${usdF.format(sum(ev))}`).join(" — ") +
-    ". All sold from Home (stock deducts), tagged with the event name.", "Import sales"))) return;
+    todo.map(t => `${t.ev.event}: ${fmtN(units(t))} units · ${usdF.format(sum(t))}${t.gifts.length ? ` + ${t.gifts.reduce((a, g) => a + g.qty, 0)} gifted` : ""}`).join(" — ") +
+    ". All from Home (stock deducts), tagged with the event name. Only lines not yet in your books are added.", "Import sales"))) return;
   let hp = homePos();
   if (!hp) hp = await addRow("pos", { name: "Home" });
   if (!hp) return;
-  for (const ev of todo) {
-    for (const g of ev.gifts || [])
-      if (!(await addRow("gifts", { date: ev.date, product_id: byRef[g.ref].id, qty: g.qty, note: g.note }))) return;
-    for (const l of ev.lines)
-      if (!(await addRow("sales", { date: ev.date, pos_id: hp.id, product_id: byRef[l.ref].id, qty: l.qty, price_per_unit: l.price, event: ev.event }))) return;
+  for (const t of todo) {
+    for (const g of t.gifts)
+      if (!(await addRow("gifts", { date: t.ev.date, product_id: byRef[g.ref].id, qty: g.qty, note: g.note }))) return;
+    for (const l of t.sales)
+      if (!(await addRow("sales", { date: t.ev.date, pos_id: hp.id, product_id: byRef[l.ref].id, qty: l.qty, price_per_unit: l.price, event: t.ev.event }))) return;
   }
-  toast(`Event sales imported ✓ — ${todo.map(ev => `${ev.event} ${usdF.format(sum(ev))}`).join(" · ")}`);
+  toast(`Event sales imported ✓ — ${todo.map(t => `${t.ev.event} +${usdF.format(sum(t))}`).join(" · ")}`);
   render();
 };
 
@@ -3290,6 +3323,22 @@ function renderReport() {
     h += `<tr><td style="border-top:2px solid var(--line)"><b>TOTAL this report</b></td>${totCells}
       <td class="num calc" style="border-top:2px solid var(--line)">${gq > 0 ? `<b>${fmtN(gq)}u</b> · <b>${showU(gv2)}</b>` : "—"}</td></tr>`;
     h += "</table></div><p class='hint' style='margin-top:4px'>Type quantities — the price under each cell comes from your price list (click it for a special price). \"saved N\" = already submitted today.</p>";
+    // optional event per sale line (empty = the 🎪 Event box next to Submit, or none)
+    const dayLines = draft.sales.map((l, i) => ({ l, i })).filter(x => x.l.date === selectedDay);
+    if (dayLines.length) {
+      const evOpts = sel => `<option value=""${!sel ? " selected" : ""}>— none —</option>`
+        + [...new Set(eventNames().concat(sel ? [sel] : []))].sort((a, b) => a.localeCompare(b))
+          .map(n => `<option value="${esc(n)}"${n === sel ? " selected" : ""}>${esc(n)}</option>`).join("")
+        + `<option value="__new">+ New event…</option>`;
+      h += `<div class="rep-sec">🎪 Event per sale <span style="font-weight:400;font-size:12px;color:var(--muted)">(optional)</span></div>
+        <div style="overflow-x:auto"><table><tr><th>Product</th><th>Location</th><th class="num">Qty</th><th class="num">Total ($)</th><th>Event</th></tr>`;
+      for (const { l, i } of dayLines) {
+        h += `<tr${l.event ? ' style="background:#f6f3ff"' : ""}><td>${prodLabelById(l.product_id)}</td><td>${esc(posById(l.pos_id)?.name || "—")}</td>
+          <td class="num">${fmtN(l.qty)}</td><td class="num calc">${showU(Number(l.qty) * Number(l.price_per_unit))}</td>
+          <td><select class="rin" style="width:auto;min-width:150px" onchange="setSaleEvent(${i},this.value)">${evOpts(l.event || "")}</select></td></tr>`;
+      }
+      h += `</table></div><p class="hint" style="margin-top:4px">Pick an event for any sale. Lines left on "none" use the 🎪 Event box next to Submit (if filled).</p>`;
+    }
   }
 
   // gifts consume their location's stock; empty location = Home (the default)
@@ -3408,6 +3457,16 @@ window.nrGiftSync = () => {
   if (!p) { if (hint) hint.textContent = ""; return; }
   const c = productCalc(p);
   hint.textContent = `In stock: ${fmtN(c.stock - pendingOut(prod))} · cost value ${eurF.format(c.avgCost)}/unit`;
+};
+window.setSaleEvent = (i, val) => {
+  const d = draft.sales[i]; if (!d) return;
+  if (val === "__new") {
+    const n = (window.prompt("New event name (e.g. SSCC, TheSmallville):") || "").trim();
+    if (!n) { renderDay(); return; }
+    val = n;
+  }
+  if (val) d.event = val; else delete d.event;
+  saveDraft(); renderDay();
 };
 window.updDraft = (kind, i, field, val) => {
   const d = draft[kind][i]; if (!d) return;
@@ -3748,10 +3807,9 @@ function renderMaintenance() {
   const hasSale = (dt, ref) => state.sales.some(s => s.date === dt && (!ref || (prodById(s.product_id) || {}).ref === ref));
   const items = [
     { key: "events" + (typeof EVENT_SALES !== "undefined" ? EVENT_SALES.length : 0), fn: "importEventSales()",
-      label: "🎪 Import exhibition sales — " + (typeof EVENT_SALES === "undefined" ? "" : EVENT_SALES
-        .filter(ev => !state.sales.some(s => s.event === ev.event))
-        .map(ev => `${ev.event} (${ev.lines.reduce((a, l) => a + l.qty, 0)} units · $${Math.round(ev.lines.reduce((a, l) => a + l.qty * l.price, 0))})`).join(" + ")),
-      done: typeof EVENT_SALES !== "undefined" && EVENT_SALES.every(ev => state.sales.some(s => s.event === ev.event)) },
+      label: "🎪 Import exhibition sales — " + eventDeficits()
+        .map(t => `${t.ev.event} (+${t.sales.reduce((a, l) => a + l.qty, 0)} units · $${Math.round(t.sales.reduce((a, l) => a + l.qty * l.price, 0))})`).join(" + "),
+      done: !eventDeficits().length },
     { key: "delivery", fn: "addJuneDeliveryHome()", label: "Add the CMD-2026-06-26 delivery (+1,568 units) into Home",
       done: typeof deliveryAdded === "function" && deliveryAdded() },
     { key: "allsales", fn: "importAllSales()", label: "Import ALL WhatsApp sales Jul–Oct (364 units · $9,151 + 8 gifts)",
