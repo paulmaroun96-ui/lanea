@@ -919,8 +919,8 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
     HIDDEN.mnt.push("prefill"); renderPriceList();
     ck("x removes the Prefill button from the price bar", document.getElementById("plBar").innerHTML.indexOf("prefillPrices()") < 0);
     HIDDEN.mnt = HIDDEN.mnt.filter(k => k !== "prefill"); saveHidden(); renderPriceList();
-    ck("realign: products without a website price are reported (Invité soaps)",
-       (globalThis.__alerts || []).some(a => a.indexOf("NOT FOUND") >= 0 && a.indexOf("Invit") >= 0));
+    ck("realign: Invité soaps now priced $3 (not reported missing)",
+       !(globalThis.__alerts || []).some(a => a.indexOf("NOT FOUND") >= 0 && a.indexOf("Invit") >= 0));
     globalThis.__alerts = [];
     // hide-$0 toggle: ON by default, échantillons hidden, présentoirs kept, click shows all
     renderSellerMatrix();
@@ -1121,6 +1121,7 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
       ck("event import: Jamhour 72 units $1317", u82("Jamhour") === 72 && Math.abs(rev82("Jamhour") - 1317) < 0.01, u82("Jamhour") + "/" + rev82("Jamhour"));
       ck("Jamhour sales keep their 18/19/20 Dec dates", ["2026-12-18","2026-12-19","2026-12-20"].every(d => ev82("Jamhour").some(s => s.date === d)));
       ck("event import: Brumana 79 units $1540", u82("Brumana") === 79 && Math.abs(rev82("Brumana") - 1540) < 0.01, u82("Brumana") + "/" + rev82("Brumana"));
+      ck("event import: The Good Thymes 6 units $119", u82("The Good Thymes") === 6 && Math.abs(rev82("The Good Thymes") - 119) < 0.01, u82("The Good Thymes") + "/" + rev82("The Good Thymes"));
       const bx82 = state.expenses.filter(x => x.event === "Brumana");
       ck("Brumana food expenses booked ($34, tagged, $ suffix)", bx82.length === 3 && bx82.some(x => x.description === "Food \u2014 cr\u00eape \u2014 Brumana Day 1 ($12)"), bx82.map(x => x.description).join("|"));
       ck("Brumana 2 small-soap gifts", state.gifts.filter(g => /Brumana/.test(g.note || "")).length === 2);
@@ -1131,6 +1132,12 @@ const ck = (n, c, d) => __RESULTS.push((c ? "PASS " : "FAIL ") + n + (d ? " -- "
       renderEvents();
       const et82 = document.getElementById("eventsTable").innerHTML;
       ck("Events table lists all events + TOTAL", et82.indexOf("SSCC") >= 0 && et82.indexOf("TheSmallville") >= 0 && et82.indexOf("Toi moi et le chien") >= 0 && et82.indexOf("JM") >= 0 && et82.indexOf("Yarziyyat") >= 0 && et82.indexOf("TOTAL — " + EVENT_SALES.length + " events") >= 0 && et82.indexOf("Backyard") >= 0);
+      const names82 = () => eventNames();
+      const top82 = document.getElementById("eventsTop").innerHTML;
+      ck("event best-sellers: petits savons merged into one row", (top82.match(/Petit savon<\/b> \(all scents\)/g) || []).length === 1 && top82.indexOf("Savon Rond Invité") < 0);
+      ck("event best-sellers: one column per event + ★ #1", names82().every(n => top82.indexOf(n) >= 0) && top82.indexOf("★") >= 0);
+      ck("event best-sellers: top-3 chips per event", document.getElementById("eventsTopChips").innerHTML.indexOf("1. ") >= 0);
+      ck("petit savon priced $3, cost 0", priceFor(homePos().id, state.products.find(p => p.ref === "SAVRIALOE").id) === 3);
       const st82 = eventStats("SSCC");
       ck("event net = gross − event expenses", Math.abs(st82.net - (st82.gross - 50)) < 1e-9 && st82.exp === 50);
       document.getElementById("sl_event").value = "SSCC"; renderSales();

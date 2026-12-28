@@ -2178,6 +2178,7 @@ const INVOICE_DATA = [
 // Selling prices in USD (same for every POS) — from LANEA_MASTER_1.xlsx,
 // sheet 'Inventaire Home (2)', column 'Newest Sale'. Keyed by product ref.
 const RETAIL_USD = {
+ "SAVRIALOE": 3.0, "SAVRIMONOI": 3.0, "SAVRILAV": 3.0, "SAVRINAT": 3.0, "SAVRIROSE": 3.0,   // petits savons invites: $0 cost, always sold $3 (user 2026-12-28)
  "BAINMOUSSANT500": 27.0,
  "BAUMLEVRES": 20.0,
  "BOITEKDOLUXESR": 3.0,
@@ -4410,5 +4411,14 @@ const EVENT_SALES = [
     { desc: "Food — crêpe — Brumana Day 1", usd: 12, cat: "Exhibitions" },
     { desc: "Food — Brumana Day 2", usd: 20, cat: "Exhibitions" },
     { desc: "Food — Brumana Day 2 (Peter)", usd: 2, cat: "Exhibitions" },
+  ] },
+  /* The Good Thymes (user 2026-12-28, date not given -> 2026-12-26 like the other
+     undated events). $119. The 3 savons ($11 each) had no scent -> Savon Rond
+     Nature (default); creme corps Monoi at the $35 event price. */
+  { event: "The Good Thymes", date: "2026-12-26", lines: [
+    { ref: "CREMEMONOI200", qty: 1, price: 35 },
+    { ref: "CMAINSALOE75", qty: 1, price: 26 },
+    { ref: "SAVONLAITNAT", qty: 3, price: 11 },
+    { ref: "LAIDEM250", qty: 1, price: 25 },
   ] },
 ];

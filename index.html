@@ -623,6 +623,10 @@
     <h2>Events &amp; exhibitions</h2>
     <p class="hint">Every sale and expense tagged with an event name, all days combined. Tag sales in the Daily report (<b>Event</b> box next to Submit) and expenses in the Expenses form. Net = gross profit − event expenses.</p>
     <div class="scrollbox" id="eventsTable"></div>
+    <h3 style="margin:18px 0 4px">Best sellers at events</h3>
+    <p class="hint">Units sold per product, all events combined (TOTAL) and per event. <b style="background:#d9ecdd;padding:0 4px">Green</b> = top 3 in that column, ★ = #1. All small guest soaps (petits savons, any scent) count as one product.</p>
+    <div id="eventsTopChips" style="margin:4px 0 8px"></div>
+    <div class="scrollbox" id="eventsTop"></div>
     <datalist id="eventList"></datalist>
   </section>
   <section class="card">
@@ -2002,6 +2006,42 @@ function renderEvents() {
       <td class="num ${s.net < 0 ? "neg" : ""}"><b>${showE(s.net)}</b> (${pct(s.net, s.rev)})</td></tr>`;
   }
   el.innerHTML = h + "</table>";
+  renderEventTop(names);
+}
+/* petits savons invités (SAVRI*) = one product, whatever the scent */
+const isPetitSavon = ref => /^SAVRI/.test(ref || "");
+function eventProdKey(pid) {
+  const p = prodById(pid) || {};
+  return isPetitSavon(p.ref) ? { k: "__petitsavon", label: "<b>Petit savon</b> (all scents)", plain: "Petit savon (all scents)" }
+    : { k: pid, label: prodLabel(p), plain: prodShort(p) };
+}
+function renderEventTop(names) {
+  const el = document.getElementById("eventsTop"), ch = document.getElementById("eventsTopChips");
+  if (!el) return;
+  if (!names.length) { el.innerHTML = ""; if (ch) ch.innerHTML = ""; return; }
+  const rows = {};
+  for (const s of state.sales) if (s.event) {
+    const g = eventProdKey(s.product_id);
+    const r = rows[g.k] || (rows[g.k] = { label: g.label, plain: g.plain, u: 0, rev: 0, by: {} });
+    const q = Number(s.qty);
+    r.u += q; r.rev += q * Number(s.price_per_unit); r.by[s.event] = (r.by[s.event] || 0) + q;
+  }
+  const list = Object.values(rows).sort((a, b) => b.u - a.u || b.rev - a.rev);
+  // top-3 thresholds per column (ties included)
+  const top3 = vals => { const v = [...new Set(vals.filter(x => x > 0))].sort((a, b) => b - a); return { first: v[0] || Infinity, third: v[Math.min(2, v.length - 1)] ?? Infinity }; };
+  const tT = top3(list.map(r => r.u));
+  const tE = {}; for (const n of names) tE[n] = top3(list.map(r => r.by[n] || 0));
+  const cell = (v, t) => !v ? '<td class="num" style="color:#c4c4c4">·</td>'
+    : `<td class="num"${v >= t.third ? ' style="background:#d9ecdd;font-weight:700"' : ""}>${v >= t.first ? "★ " : ""}${fmtN(v)}</td>`;
+  let h = `<table><tr><th>#</th><th>Product</th><th class="num">TOTAL units</th><th class="num">Revenue ($)</th>${names.map(n => `<th class="num">${esc(n)}</th>`).join("")}</tr>`;
+  list.forEach((r, i) => {
+    h += `<tr><td class="num">${i + 1}</td><td>${r.label}</td>${cell(r.u, tT)}<td class="num calc">${showU(r.rev)}</td>${names.map(n => cell(r.by[n] || 0, tE[n])).join("")}</tr>`;
+  });
+  el.innerHTML = h + "</table>";
+  if (ch) ch.innerHTML = names.map(n => {
+    const best = list.filter(r => (r.by[n] || 0) > 0).sort((a, b) => (b.by[n] || 0) - (a.by[n] || 0)).slice(0, 3);
+    return `<div style="margin:2px 0">${eventChip(n)} ${best.map((r, i) => `<span class="chip" style="background:${i ? "#f3f4f6" : "#d9ecdd"}">${i + 1}. ${esc(r.plain)} × ${fmtN(r.by[n])}</span>`).join(" ")}</div>`;
+  }).join("");
 }
 /* probe: does the cloud DB have the event columns yet? */
 async function eventsColumnReady() {
