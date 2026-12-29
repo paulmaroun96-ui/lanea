@@ -104,6 +104,7 @@
   .chip { padding: 2px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
   .empty { color: var(--muted); font-style: italic; padding: 12px 2px; }
   .scrollbox { max-height: 430px; overflow-y: auto; }
+  #expensesTable table { width: 100%; } #expensesTable td, #expensesTable th { padding: 9px 10px; }
   .scrollbox table tr:first-child th { position: sticky; top: 0; background: #fff; z-index: 2; box-shadow: 0 1px 0 #e5e7eb; }
   .st { font-size: 10.5px; padding: 2px 9px; border-radius: 999px; font-weight: 700; letter-spacing: .5px; }
   .st-ok { background: #d9ecdd; color: #1e5c2a; } .st-low { background: #fdeeca; color: #8a5a06; } .st-out { background: var(--red-soft); color: var(--red); }
@@ -666,24 +667,6 @@
       <span class="hint" style="margin:0">One click — safe to press twice, already-imported lines are skipped. Supplier invoices are excluded (they live in Purchases).</span>
     </div>
   </section>
-  <section class="card no-print" style="border:2px solid var(--gold)">
-    <h2 style="margin-bottom:10px">Filter by category</h2>
-    <div id="expCatBtns" style="display:flex;flex-wrap:wrap;gap:10px"></div>
-    <div id="expEvFix" style="margin-top:10px"></div>
-  </section>
-  <div class="grid2">
-    <section class="card">
-      <div class="rowform no-print" style="margin-bottom:8px">
-        <select id="el_cat" onchange="renderExpenses()" style="display:none"><option value="">All</option></select>
-        <button class="btn ghost" onclick="exportExpensesCSV()">Export CSV</button>
-      </div>
-      <div class="scrollbox" id="expensesTable"></div>
-    </section>
-    <div>
-      <section class="card"><h2>By category</h2><div id="expenseCats"></div></section>
-      <section class="card"><h2>By month</h2><div id="expenseMonths"></div></section>
-    </div>
-  </div>
   <section class="card no-print">
     <h2>Recurring expenses</h2>
     <p class="hint">Rent, subscriptions, phone… added to the log automatically on their day each month, from the start month until today. Pause or delete a rule anytime (already-created entries stay in the log).</p>
@@ -699,6 +682,19 @@
     </form>
     <div id="recurringList"></div>
   </section>
+  <section class="card no-print" style="border:2px solid var(--gold)">
+    <h2 style="margin-bottom:10px">Filter by category</h2>
+    <div id="expCatBtns" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+    <div id="expEvFix" style="margin-top:10px"></div>
+  </section>
+  <section class="card">
+      <div class="rowform no-print" style="margin-bottom:8px">
+        <select id="el_cat" onchange="renderExpenses()" style="display:none"><option value="">All</option></select>
+        <button class="btn ghost" onclick="exportExpensesCSV()">Export CSV</button>
+      </div>
+      <div class="scrollbox" id="expensesTable" style="max-height:75vh;font-size:15px"></div>
+    </section>
+  <section class="card"><h2>By month</h2><div id="expenseMonths"></div></section>
 </div>
 
 <!-- ================= SETTINGS ================= -->
@@ -2786,7 +2782,7 @@ function renderExpenses() {
   const byCat = {};
   for (const e of state.expenses) byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount);
   const total = Object.values(byCat).reduce((a, v) => a + v, 0);
-  document.getElementById("expenseCats").innerHTML = Object.keys(byCat).length
+  if (document.getElementById("expenseCats")) document.getElementById("expenseCats").innerHTML = Object.keys(byCat).length
     ? "<table>" + Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) =>
         `<tr><td><span class="chip" style="background:${CAT_CHIPS[c] || "#f3f4f6"}">${esc(c)}</span></td><td class="num calc">${showE(v)}</td></tr>`).join("") +
       `<tr class="total"><td>TOTAL</td><td class="num">${showE(total)}</td></tr></table>`
