@@ -104,7 +104,7 @@
   .chip { padding: 2px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
   .empty { color: var(--muted); font-style: italic; padding: 12px 2px; }
   .scrollbox { max-height: 430px; overflow-y: auto; }
-  #expensesTable table { width: 100%; } #expensesTable td, #expensesTable th { padding: 9px 10px; }
+  #expensesTable table { width: auto; } #expensesTable td, #expensesTable th { padding: 4px 8px; }
   .scrollbox table tr:first-child th { position: sticky; top: 0; background: #fff; z-index: 2; box-shadow: 0 1px 0 #e5e7eb; }
   .st { font-size: 10.5px; padding: 2px 9px; border-radius: 999px; font-weight: 700; letter-spacing: .5px; }
   .st-ok { background: #d9ecdd; color: #1e5c2a; } .st-low { background: #fdeeca; color: #8a5a06; } .st-out { background: var(--red-soft); color: var(--red); }
@@ -692,7 +692,7 @@
         <select id="el_cat" onchange="renderExpenses()" style="display:none"><option value="">All</option></select>
         <button class="btn ghost" onclick="exportExpensesCSV()">Export CSV</button>
       </div>
-      <div class="scrollbox" id="expensesTable" style="max-height:75vh;font-size:15px"></div>
+      <div class="scrollbox" id="expensesTable" style="max-height:75vh;font-size:14px"></div>
     </section>
   <section class="card"><h2>By month</h2><div id="expenseMonths"></div></section>
 </div>
